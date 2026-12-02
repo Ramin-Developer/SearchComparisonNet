@@ -2,12 +2,12 @@
 
 public class ViewModelBase : ObservableObject, INotifyDataErrorInfo
 {
-    private readonly Dictionary<string, string[]> _errors = new();
+    private readonly Dictionary<string, string[]> _errors = [];
 
     public IEnumerable GetErrors(string? propertyName) =>
         string.IsNullOrEmpty(propertyName)
-            ? _errors.Values.SelectMany(errors => errors).ToArray()
-            : _errors.TryGetValue(propertyName, out var errors) ? errors : Array.Empty<string>();
+            ? (string[])[.. _errors.Values.SelectMany(errors => errors)]
+            : _errors.TryGetValue(propertyName, out var errors) ? errors : [];
 
     public bool HasErrors => _errors.Count != 0;
 
@@ -16,7 +16,7 @@ public class ViewModelBase : ObservableObject, INotifyDataErrorInfo
     protected void SetErrors(string propertyName, IEnumerable<string> messages)
     {
         var updated = messages.ToArray();
-        var previous = _errors.TryGetValue(propertyName, out var existing) ? existing : Array.Empty<string>();
+        var previous = _errors.TryGetValue(propertyName, out var existing) ? existing : [];
         if (previous.SequenceEqual(updated))
             return;
 

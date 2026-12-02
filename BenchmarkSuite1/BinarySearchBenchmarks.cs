@@ -19,10 +19,10 @@ public class BinarySearchBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        var workload = SearchWorkload.Build(NoOfEntries, NoOfSearches);
-        _binary = new BinarySearch(workload.Generator);
-        _data = workload.SortedArray;
-        _queries = workload.Queries;
+        var (generator, sortedArray, queries) = SearchWorkload.Build(NoOfEntries, NoOfSearches);
+        _binary = new BinarySearch(generator);
+        _data = sortedArray;
+        _queries = queries;
     }
 
     [Benchmark(Baseline = true)]

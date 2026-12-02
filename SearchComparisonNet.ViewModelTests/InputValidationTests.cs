@@ -9,11 +9,10 @@ public class InputValidationTests
     // Runs the full validator and projects failures to plain tuples so the tests never depend on
     // FluentValidation result types directly.
     private static List<(string Property, string Message)> ErrorsOf(MainViewModel viewModel) =>
-        new InputValidation()
+        [.. new InputValidation()
             .Validate(viewModel)
             .Errors
-            .Select(failure => (Property: failure.PropertyName, Message: failure.ErrorMessage))
-            .ToList();
+            .Select(failure => (Property: failure.PropertyName, Message: failure.ErrorMessage))];
 
     private static bool IsValid(MainViewModel viewModel) => new InputValidation().Validate(viewModel).IsValid;
 

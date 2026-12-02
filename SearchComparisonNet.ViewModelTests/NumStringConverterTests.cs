@@ -9,13 +9,13 @@ namespace SearchComparisonNet.ViewModelTests;
 // matching Convert (the fix in chore/kernel-and-converter-polish).
 public class NumStringConverterTests
 {
-    private static readonly NumStringConverter Sut = new();
+    private static readonly NumStringConverter _sut = new();
 
     private static object? Convert(object? value) =>
-        Sut.Convert(value, typeof(string), null, CultureInfo.InvariantCulture);
+        _sut.Convert(value, typeof(string), null, CultureInfo.InvariantCulture);
 
     private static object? ConvertBack(object? value) =>
-        Sut.ConvertBack(value, typeof(object), null, CultureInfo.InvariantCulture);
+        _sut.ConvertBack(value, typeof(object), null, CultureInfo.InvariantCulture);
 
     [Fact]
     public void Convert_null_returns_null() =>
@@ -92,7 +92,7 @@ public class NumStringConverterTests
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
 
-            var result = Sut.ConvertBack("1.5", typeof(object), null, CultureInfo.CurrentCulture);
+            var result = _sut.ConvertBack("1.5", typeof(object), null, CultureInfo.CurrentCulture);
 
             Assert.Equal(1.5d, Assert.IsType<double>(result));
         }

@@ -21,18 +21,15 @@ public class SearchParallelismBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        var workload = SearchWorkload.Build(NoOfEntries, NoOfSearches);
+        var (generator, _, queries) = SearchWorkload.Build(NoOfEntries, NoOfSearches);
         // A single DataGenerator is shared by both strategies, preserving the comparison invariant.
-        _linear = new LinearSearch(workload.Generator);
-        _binary = new BinarySearch(workload.Generator);
-        _queries = workload.Queries;
+        _linear = new LinearSearch(generator);
+        _binary = new BinarySearch(generator);
+        _queries = queries;
     }
 
     [Benchmark(Baseline = true)]
-    public long Sequential()
-    {
-        return RunLinear() + RunBinary();
-    }
+    public long Sequential() => RunLinear() + RunBinary();
 
     [Benchmark]
     public long Concurrent()

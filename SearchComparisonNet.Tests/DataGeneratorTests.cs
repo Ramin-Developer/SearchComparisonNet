@@ -89,7 +89,7 @@ public class DataGeneratorTests
         Assert.Equal(1, random.Calls);
     }
 
-    public static TheoryData<int> RandomProbeCounts => new() { 1, 10, 1_000 };
+    public static TheoryData<int> RandomProbeCounts => [1, 10, 1_000];
 
     [Theory]
     [MemberData(nameof(RandomProbeCounts))]

@@ -27,51 +27,51 @@ public partial class MainViewModel : ViewModelBase
     public string ProgressBarLabel { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isSearchEnabled;
+    public partial bool IsSearchEnabled { get; set; }
 
     [ObservableProperty]
-    private Visibility _progressBarVisibility;
+    public partial Visibility ProgressBarVisibility { get; set; }
 
     [ObservableProperty]
-    private int _noOfEntries;
+    public partial int NoOfEntries { get; set; }
 
     [ObservableProperty]
-    private int _noOfSearches;
+    public partial int NoOfSearches { get; set; }
 
     [ObservableProperty]
-    private int? _targetIndex;
+    public partial int? TargetIndex { get; set; }
 
     [ObservableProperty]
-    private double _binaryAvgNoOfIterations;
+    public partial double BinaryAvgNoOfIterations { get; set; }
 
     [ObservableProperty]
-    private double _binaryAvgElapsedTime;
+    public partial double BinaryAvgElapsedTime { get; set; }
 
     [ObservableProperty]
-    private double _linearAvgNoOfIterations;
+    public partial double LinearAvgNoOfIterations { get; set; }
 
     [ObservableProperty]
-    private double _linearAvgElapsedTime;
+    public partial double LinearAvgElapsedTime { get; set; }
 
     [ObservableProperty]
-    private bool _isSimulating;
+    public partial bool IsSimulating { get; set; }
 
     [ObservableProperty]
-    private double _progressBarValue;
+    public partial double ProgressBarValue { get; set; }
 
     [ObservableProperty]
-    private string _noOfEntriesText = string.Empty;
+    public partial string NoOfEntriesText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _noOfSearchesText = string.Empty;
+    public partial string NoOfSearchesText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int? _targetValue;
+    public partial int? TargetValue { get; set; }
 
     // True when the most recent search resolved but the value was absent from the dataset.
     // Drives the "-1" convention and the "Not Found" tooltip on the Target Index box.
     [ObservableProperty]
-    private bool _targetIndexNotFound;
+    public partial bool TargetIndexNotFound { get; set; }
 
     // Tooltip for the Target Index box: explains the "-1" shown for a not-found value. Returns null
     // when there is nothing to show so WPF suppresses the tooltip popup entirely.
@@ -82,7 +82,7 @@ public partial class MainViewModel : ViewModelBase
     // A compact preview of the generated (sorted) dataset: first, middle, and last values,
     // separated by dots. Populated once a simulation has produced the data.
     [ObservableProperty]
-    private string _dataSample = string.Empty;
+    public partial string DataSample { get; set; } = string.Empty;
 
     partial void OnIsSimulatingChanged(bool value) => UpdateButtonFunctionality();
 
@@ -267,10 +267,10 @@ public partial class MainViewModel : ViewModelBase
     private ISearch? BinarySearch { get; set; }
 
     [ObservableProperty]
-    private bool _isNoOfEntriesValid;
+    public partial bool IsNoOfEntriesValid { get; set; }
 
     [ObservableProperty]
-    private bool _isNoOfSearchesValid;
+    public partial bool IsNoOfSearchesValid { get; set; }
 
     private bool IsInputValid => IsNoOfEntriesValid && IsNoOfSearchesValid;
 }

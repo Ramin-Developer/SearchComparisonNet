@@ -3,17 +3,11 @@ namespace SearchComparisonNet.Tests.Common;
 // Deterministic ISearch test double for exercising SimulationRunner without WPF. FindItem returns
 // a fixed NoOfIterations, records how many times it was called, and invokes an optional hook so a
 // test can request cancellation from inside the loop and assert the token is honored.
-internal sealed class FakeSearch : ISearch
+internal sealed class FakeSearch(int noOfEntries = 100, int noOfIterations = 1) : ISearch
 {
-    private readonly int _noOfIterations;
+    private readonly int _noOfIterations = noOfIterations;
 
-    public FakeSearch(int noOfEntries = 100, int noOfIterations = 1)
-    {
-        NoOfEntries = noOfEntries;
-        _noOfIterations = noOfIterations;
-    }
-
-    public int NoOfEntries { get; }
+    public int NoOfEntries { get; } = noOfEntries;
 
     // Records the number of FindItem calls so tests can assert exactly how many iterations ran
     // (e.g. the loop stopped early on cancellation).

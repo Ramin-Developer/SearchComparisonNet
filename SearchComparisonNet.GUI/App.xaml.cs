@@ -11,10 +11,7 @@ public partial class App
         _serviceProvider = services.BuildServiceProvider();
     }
 
-    private static void ConfigureServices(IServiceCollection services)
-    {
-        _ = services.AddSearchComparisonServices();
-    }
+    private static void ConfigureServices(IServiceCollection services) => _ = services.AddSearchComparisonServices();
 
     private void OnStartup(object sender, StartupEventArgs e)
     {
