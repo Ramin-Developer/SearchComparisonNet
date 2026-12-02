@@ -1,9 +1,5 @@
 namespace SearchComparisonNet.ViewModelTests;
 
-// ViewModelBase implements INotifyDataErrorInfo as an intentional no-op: input is validated via
-// FluentValidation, not per-property error collections, so it never surfaces errors. These tests
-// lock in that documented contract - HasErrors stays false, GetErrors stays empty, and the
-// validation flow never raises ErrorsChanged.
 public class ViewModelBaseTests
 {
     [Fact]
@@ -26,24 +22,33 @@ public class ViewModelBaseTests
     }
 
     [Fact]
-    public void Invalid_input_does_not_surface_errors_or_raise_ErrorsChanged()
+    public void Errors_are_reported_per_property_and_cleared_on_recovery()
     {
-        var raised = false;
         var sut = ViewModelFactory.Create();
-        sut.ErrorsChanged += (_, _) => raised = true;
+        var notifications = new List<string?>();
+        sut.ErrorsChanged += (_, e) => notifications.Add(e.PropertyName);
 
-        // Drive the validation flow with input that fails the rules; it must not flow into INotifyDataErrorInfo.
         sut.NoOfEntriesText = "not-a-number";
+        sut.NoOfSearchesText = "0";
 
-        Assert.Multiple(
-            () => Assert.False(sut.HasErrors),
-            () => Assert.Empty(sut.GetErrors(nameof(MainViewModel.NoOfEntriesText))),
-            () => Assert.False(raised));
+        Assert.True(sut.HasErrors);
+        Assert.Equal(new[] { ProblemConstants.InvalidNoOfEntriesMsg }, sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)).Cast<string>());
+        Assert.Equal(new[] { ProblemConstants.OutOfRangeNoOfSearchesMsg }, sut.GetErrors(nameof(MainViewModel.NoOfSearchesText)).Cast<string>());
+        Assert.Equal(2, sut.GetErrors(null).Cast<string>().Count());
+
+        sut.NoOfEntriesText = ProblemConstants.MinNoOfEntries.ToString();
+        Assert.True(sut.HasErrors);
+        Assert.Empty(sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)));
+        sut.NoOfSearchesText = ProblemConstants.MinNoOfSearches.ToString();
+
+        Assert.False(sut.HasErrors);
+        Assert.Empty(sut.GetErrors(null));
+        Assert.Equal(new[] { nameof(MainViewModel.NoOfEntriesText), nameof(MainViewModel.NoOfSearchesText),
+            nameof(MainViewModel.NoOfEntriesText), nameof(MainViewModel.NoOfSearchesText) }, notifications);
     }
 }
 
-// A representative spread of property-name arguments - including null and empty - to prove
-// GetErrors is empty regardless of the requested property.
+// A new instance has no errors for any property, including the aggregate query.
 public sealed class PropertyNameData : TheoryData<string?>
 {
     public PropertyNameData()

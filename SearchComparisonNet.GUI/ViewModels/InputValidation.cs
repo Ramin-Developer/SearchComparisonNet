@@ -12,10 +12,14 @@ public class InputValidation : AbstractValidator<MainViewModel>
     {
         // NoOfEntriesText
         _ = RuleFor(vm => vm.NoOfEntriesText)
+            .Cascade(CascadeMode.Stop)
             .NotNull().NotEmpty()
             .WithMessage(ProblemConstants.NullOrEmptyNoOfEntriesMsg)
-            .Must(noOfEntriesText => int.TryParse(noOfEntriesText, out var noOfEntries))
-            .WithMessage(ProblemConstants.InvalidNoOfEntriesMsg);
+            .Must(noOfEntriesText => int.TryParse(noOfEntriesText, out _))
+            .WithMessage(ProblemConstants.InvalidNoOfEntriesMsg)
+            .Must(noOfEntriesText => int.TryParse(noOfEntriesText, out var value)
+                && value >= ProblemConstants.MinNoOfEntries && value <= ProblemConstants.MaxNoOfEntries)
+            .WithMessage(ProblemConstants.OutOfRangeNoOfEntriesMsg);
 
         // NoOfEntries
         _ = RuleFor(vm => vm.NoOfEntries)
@@ -24,10 +28,14 @@ public class InputValidation : AbstractValidator<MainViewModel>
 
         // NoOfSearchesText
         _ = RuleFor(vm => vm.NoOfSearchesText)
+           .Cascade(CascadeMode.Stop)
            .NotNull().NotEmpty()
            .WithMessage(ProblemConstants.NullOrEmptyNoOfSearchesMsg)
-           .Must(noOfSearchesText => int.TryParse(noOfSearchesText, out var noOfSearches))
-           .WithMessage(ProblemConstants.InvalidNoOfSearchesMsg);
+           .Must(noOfSearchesText => int.TryParse(noOfSearchesText, out _))
+           .WithMessage(ProblemConstants.InvalidNoOfSearchesMsg)
+           .Must(noOfSearchesText => int.TryParse(noOfSearchesText, out var value)
+               && value >= ProblemConstants.MinNoOfSearches && value <= ProblemConstants.MaxNoOfSearches)
+           .WithMessage(ProblemConstants.OutOfRangeNoOfSearchesMsg);
 
         // NoOfSearches
         _ = RuleFor(vm => vm.NoOfSearches)

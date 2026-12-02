@@ -2,14 +2,30 @@
 
 public class ViewModelBase : ObservableObject, INotifyDataErrorInfo
 {
-    // INotifyDataErrorInfo is required because the views bind with ValidatesOnNotifyDataErrors=True.
-    // Input is validated via FluentValidation in the view model rather than per-property error
-    // collections, so there are never any errors to surface here.
-    public IEnumerable GetErrors(string? propertyName) => Enumerable.Empty<string>();
+    private readonly Dictionary<string, string[]> _errors = new();
 
-    public bool HasErrors => false;
+    public IEnumerable GetErrors(string? propertyName) =>
+        string.IsNullOrEmpty(propertyName)
+            ? _errors.Values.SelectMany(errors => errors).ToArray()
+            : _errors.TryGetValue(propertyName, out var errors) ? errors : Array.Empty<string>();
 
-#pragma warning disable CS0067 // Required by INotifyDataErrorInfo but intentionally never raised (validation is via FluentValidation).
+    public bool HasErrors => _errors.Count != 0;
+
     public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
-#pragma warning restore CS0067
+
+    protected void SetErrors(string propertyName, IEnumerable<string> messages)
+    {
+        var updated = messages.ToArray();
+        var previous = _errors.TryGetValue(propertyName, out var existing) ? existing : Array.Empty<string>();
+        if (previous.SequenceEqual(updated))
+            return;
+
+        if (updated.Length == 0)
+            _errors.Remove(propertyName);
+        else
+            _errors[propertyName] = updated;
+
+        OnPropertyChanged(nameof(HasErrors));
+        ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+    }
 }
