@@ -1,9 +1,9 @@
 # TODO / Follow-up Tasks
 
-Tracked follow-up work, kept so each branch stays focused on a single theme. The **Completed**
-section is a running audit trail of merged work; the **Remaining backlog** section is the single
-source of truth for outstanding items. Every change ships on its own branch as a PR into `main`
-(including docs-only changes).
+The **Completed** section is a running audit trail of merged work; the **Remaining backlog** section
+records the status of the earlier review findings. New proposed work is tracked in
+[ROADMAP.md](ROADMAP.md). Every change ships on its own branch as a PR into `main` (including
+docs-only changes).
 
 ## Completed
 
@@ -168,10 +168,11 @@ contract can be unit-tested headlessly (no WPF, no UI `SynchronizationContext`).
 
 ## Remaining backlog
 
-> Single source of truth for outstanding work. These items originate from the code review in
+> Status of items from the code review in
 > [`docs/review/solution-review.md`](docs/review/solution-review.md); see that document for the
-> full findings and rationale behind each one. Every change ships on its own branch as a PR into
-> `main` (including docs-only changes).
+> full findings and rationale behind each one. New proposed work is tracked in
+> [ROADMAP.md](ROADMAP.md). Every change ships on its own branch as a PR into `main` (including
+> docs-only changes).
 
 ### Approval items (code-level findings)
 
