@@ -2,13 +2,19 @@ namespace SearchComparisonNet.Kernel.Models;
 
 public class DataGenerator : IDataGenerator
 {
-    public DataGenerator(DataParameters dataParams)
+    public DataGenerator(DataParameters dataParams, CancellationToken token = default)
+        : this(dataParams, new Random(), token)
     {
-        Random = new Random();
+    }
+
+    internal DataGenerator(DataParameters dataParams, Random random, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        Random = random;
         NoOfEntries = dataParams.NoOfEntries;
         MinValue = dataParams.MinEntryValue;
         MaxValue = dataParams.MaxEntryValue;
-        Data = GenerateData();
+        Data = GenerateData(token);
     }
 
     public int[] Data { get; }
@@ -23,18 +29,20 @@ public class DataGenerator : IDataGenerator
 
     private Random Random { get; }
 
-    private int[] GenerateData()
+    private int[] GenerateData(CancellationToken token)
     {
         // Track membership in a compact bitset over the sampling domain [MinValue, MaxValue)
         // instead of a HashSet<int>. This avoids the HashSet Entry[] LOH allocations and lets
         // us collect the values in ascending order directly, so no separate sort is needed.
         var domainSize = MaxValue - MinValue;
         var seen = new BitArray(domainSize);
+        token.ThrowIfCancellationRequested();
 
         var result = new int[NoOfEntries];
         var count = 0;
         while (count < NoOfEntries)
         {
+            token.ThrowIfCancellationRequested();
             var offset = Random.Next(MinValue, MaxValue) - MinValue;
             if (seen[offset])
             { continue; }
@@ -46,10 +54,12 @@ public class DataGenerator : IDataGenerator
         var index = 0;
         for (var offset = 0; offset < domainSize && index < NoOfEntries; offset++)
         {
+            token.ThrowIfCancellationRequested();
             if (seen[offset])
             { result[index++] = offset + MinValue; }
         }
 
+        token.ThrowIfCancellationRequested();
         return result;
     }
 }
