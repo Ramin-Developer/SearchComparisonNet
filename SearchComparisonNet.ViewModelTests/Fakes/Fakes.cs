@@ -46,9 +46,12 @@ public sealed class FakeSearch : ISearch
     // cancellation from inside the running simulation loop, making the cancel path deterministic.
     public Action? OnFindItem { get; set; }
 
+    public Action<int>? OnFindValue { get; set; }
+
     public ISearchItem FindItem(int value)
     {
         LastSearchedValue = value;
+        OnFindValue?.Invoke(value);
         OnFindItem?.Invoke();
         return _item;
     }

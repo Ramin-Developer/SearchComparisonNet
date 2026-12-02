@@ -13,10 +13,11 @@ simulations and inspecting results.
 
 - Generates a sorted dataset of a configurable size (No. of Entries) in the background. Cancel
   can stop dataset generation as well as an active search simulation.
-- Runs a configurable number of randomized searches (No. of Searches) with both the linear and
-  binary strategies over the same data.
-- Reports per-strategy averages (iteration count and elapsed time) so the two approaches can be
-  compared directly.
+- Runs the same pre-generated random search values (No. of Searches) through both linear and
+  binary strategies over the same dataset.
+- Reports average iterations and milliseconds per search. Timings exclude query generation but
+  include loop, progress, and cancellation-check overhead; they are illustrative, not rigorous
+  microbenchmarks. Results are formatted for display without rounding the measured totals first.
 - Supports a single on-demand lookup for a specific target value, showing its index (or `-1` with a
   "Not Found" hint when the value is absent).
 - Shows a compact preview of the generated collection (first, middle, and last values).

@@ -9,7 +9,9 @@ public class NumStringConverter : IValueConverter
 
         const double limitAbsLog = 3;
         var isAbsLogSmall = value is double db && Math.Abs(Math.Log10(db)) < limitAbsLog;
-        var text = value.ToString();
+        var text = value is IFormattable formattable
+            ? formattable.ToString(null, CultureInfo.InvariantCulture)
+            : value.ToString();
 
         if (long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var intValue))
         {

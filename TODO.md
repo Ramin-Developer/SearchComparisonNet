@@ -7,6 +7,10 @@ source of truth for outstanding items. Every change ships on its own branch as a
 
 ## Completed
 
+### Comparison accuracy (`fix/comparison-accuracy`)
+- Run both algorithms on the same generated query sequence and calculate unrounded averages in milliseconds.
+- Format numeric results consistently under comma-decimal cultures and document timing overhead.
+
 ### Responsive dataset generation (`fix/cancellable-dataset-generation`)
 - Run dataset creation off the WPF dispatcher and make sampling and sorted materialization cancellable.
 - Keep simulation and cancellation state active throughout creation and reset it on cancellation or failure.
@@ -173,10 +177,6 @@ G-4/G-6/G-7 and K-3 were reconciled earlier). No open code findings remain.
 
 Non-blocking readability/robustness follow-ups captured so they are not lost:
 
-- **`NumStringConverter.Convert` culture on parse** - `long.TryParse(text, ...)` /
-  `double.TryParse(text, ...)` in `Convert` parse `value.ToString()` without an explicit culture.
-  Consider pinning `InvariantCulture` on those parses too for full symmetry (deliberately left out
-  of Tier 1 to keep that change minimal and approved-scope only).
 - **K-6 leftovers** - the `IndexOutOfRangeError` message `{0}` literal and the
   `0 > index || index > NoOfEntries - 1` -> `index < 0 || index >= NoOfEntries` clarity tweak
   remain open under K-6. *(Superseded by **C-1**: the setter and `IndexOutOfRangeError` are being

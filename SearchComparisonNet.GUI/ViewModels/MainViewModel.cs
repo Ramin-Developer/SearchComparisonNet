@@ -206,6 +206,7 @@ public partial class MainViewModel : ViewModelBase
         LinearSearch = null;
         BinarySearch = null;
         var noOfEntries = NoOfEntries;
+        var noOfSearches = NoOfSearches;
 
         IsSimulating = true;
         ProgressBarVisibility = Visibility.Visible;
@@ -214,23 +215,31 @@ public partial class MainViewModel : ViewModelBase
         var progress = new Progress<double>(value => ProgressBarValue = value);
         try
         {
-            var searchComparison = await Task.Run(() => _searchComparisonFactory.Create(noOfEntries, token), token);
+            var (searchComparison, queries) = await Task.Run(() =>
+            {
+                var comparison = _searchComparisonFactory.Create(noOfEntries, token);
+                var values = new int[noOfSearches];
+                var nextRandomNo = comparison.NextRandomNo;
+                for (var i = 0; i < values.Length; i++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    values[i] = nextRandomNo();
+                }
+                return (comparison, values);
+            }, token);
             token.ThrowIfCancellationRequested();
             LinearSearch = searchComparison.LinearSearch;
             BinarySearch = searchComparison.BinarySearch;
             DataSample = BuildDataSample(BinarySearch);
-            var nextRandomNo = searchComparison.NextRandomNo;
 
-            // Linear and binary runs differ only in how aggressively their elapsed time is
-            // rounded for display (1 vs 5 fractional digits); the loop itself is identical.
-            var linearResults = await RunSimulationAsync(LinearSearch, nextRandomNo, roundDigits: 1, progress, token);
-            var binaryResults = await RunSimulationAsync(BinarySearch, nextRandomNo, roundDigits: 5, progress, token);
+            var linearResults = await RunSimulationAsync(LinearSearch, queries, progress, token);
+            var binaryResults = await RunSimulationAsync(BinarySearch, queries, progress, token);
 
-            LinearAvgNoOfIterations = linearResults.AvgNoOfIterations;
-            LinearAvgElapsedTime = linearResults.AvgElapsedTime;
+            LinearAvgNoOfIterations = linearResults.TotalNoOfIterations / noOfSearches;
+            LinearAvgElapsedTime = linearResults.AverageMilliseconds(noOfSearches);
 
-            BinaryAvgNoOfIterations = binaryResults.AvgNoOfIterations;
-            BinaryAvgElapsedTime = binaryResults.AvgElapsedTime;
+            BinaryAvgNoOfIterations = binaryResults.TotalNoOfIterations / noOfSearches;
+            BinaryAvgElapsedTime = binaryResults.AverageMilliseconds(noOfSearches);
 
             IsSearchEnabled = true;
         }
@@ -250,21 +259,8 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    private Task<SimulationResults> RunSimulationAsync(ISearch search, Func<int> nextRandomNo, int roundDigits, IProgress<double> progress, CancellationToken token) =>
-        Task.Run(() =>
-        {
-            var result = SimulationRunner.Run(search, nextRandomNo, NoOfSearches, roundDigits, progress, ProgressReportIntervalMs, token);
-            return SimulationResults(result.TotalNoOfIterations, result.ElapsedTimeInSec);
-        }, token);
-
-    private SimulationResults SimulationResults(double totalNoOfIterations, double totalElapsedTime) =>
-        new SimulationResults()
-        {
-            NoOfEntries = NoOfEntries,
-            NoOfSearches = NoOfSearches,
-            AvgNoOfIterations = totalNoOfIterations / NoOfSearches,
-            AvgElapsedTime = totalElapsedTime / NoOfSearches
-        };
+    private static Task<SimulationRunResult> RunSimulationAsync(ISearch search, IReadOnlyList<int> queries, IProgress<double> progress, CancellationToken token) =>
+        Task.Run(() => SimulationRunner.Run(search, queries, progress, ProgressReportIntervalMs, token), token);
 
     private ISearch? LinearSearch { get; set; }
 
