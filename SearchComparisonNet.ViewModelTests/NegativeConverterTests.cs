@@ -7,13 +7,13 @@ namespace SearchComparisonNet.ViewModelTests;
 // are asserted to behave identically because they share the same implementation.
 public class NegativeConverterTests
 {
-    private static readonly NegativeConverter Sut = new();
+    private static readonly NegativeConverter _sut = new();
 
     private static object? Convert(object? value) =>
-        Sut.Convert(value, typeof(object), null, CultureInfo.InvariantCulture);
+        _sut.Convert(value, typeof(object), null, CultureInfo.InvariantCulture);
 
     private static object? ConvertBack(object? value) =>
-        Sut.ConvertBack(value, typeof(object), null, CultureInfo.InvariantCulture);
+        _sut.ConvertBack(value, typeof(object), null, CultureInfo.InvariantCulture);
 
     public static TheoryData<object, object> NegatedValues => new()
     {
@@ -43,16 +43,13 @@ public class NegativeConverterTests
             () => Assert.Equal(Convert(input), ConvertBack(input)));
 
     [Fact]
-    public void Convert_preserves_the_numeric_type()
-    {
-        Assert.Multiple(
+    public void Convert_preserves_the_numeric_type() => Assert.Multiple(
             () => Assert.IsType<int>(Convert(42)),
             () => Assert.IsType<long>(Convert(9_000_000_000L)),
             () => Assert.IsType<float>(Convert(1.5f)),
             () => Assert.IsType<double>(Convert(2.5d)),
             () => Assert.IsType<decimal>(Convert(3.5m)),
             () => Assert.IsType<bool>(Convert(true)));
-    }
 
     [Fact]
     public void Convert_null_throws_ArgumentNullException() =>

@@ -32,8 +32,8 @@ public class ViewModelBaseTests
         sut.NoOfSearchesText = "0";
 
         Assert.True(sut.HasErrors);
-        Assert.Equal(new[] { ProblemConstants.InvalidNoOfEntriesMsg }, sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)).Cast<string>());
-        Assert.Equal(new[] { ProblemConstants.OutOfRangeNoOfSearchesMsg }, sut.GetErrors(nameof(MainViewModel.NoOfSearchesText)).Cast<string>());
+        Assert.Equal([ProblemConstants.InvalidNoOfEntriesMsg], sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)).Cast<string>());
+        Assert.Equal([ProblemConstants.OutOfRangeNoOfSearchesMsg], sut.GetErrors(nameof(MainViewModel.NoOfSearchesText)).Cast<string>());
         Assert.Equal(2, sut.GetErrors(null).Cast<string>().Count());
 
         sut.NoOfEntriesText = ProblemConstants.MinNoOfEntries.ToString();

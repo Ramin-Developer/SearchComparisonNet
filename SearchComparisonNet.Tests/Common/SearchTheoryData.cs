@@ -7,11 +7,11 @@ public sealed class FoundIndexData : TheoryData<int>
 {
     public FoundIndexData()
     {
-        foreach (var index in Indices)
+        foreach (var index in _indices)
         { Add(index); }
     }
 
-    private static readonly int[] Indices =
+    private static readonly int[] _indices =
     [
         0, 1, 10, 20, 50, 100, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000,
         9000, 10000, 100_000, 200_000, 300_000, 350_000, 400_000, 450_000, 480_000, 490_000, 499_999,
@@ -23,9 +23,9 @@ public sealed class MissingValueData : TheoryData<int>
 {
     public MissingValueData()
     {
-        foreach (var value in Values)
+        foreach (var value in _values)
         { Add(value); }
     }
 
-    private static readonly int[] Values = [-1, -100, int.MinValue];
+    private static readonly int[] _values = [-1, -100, int.MinValue];
 }

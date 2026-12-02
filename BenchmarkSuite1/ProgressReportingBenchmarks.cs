@@ -22,9 +22,9 @@ public class ProgressReportingBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        var workload = SearchWorkload.Build(NoOfEntries, NoOfSearches);
-        _linear = new LinearSearch(workload.Generator);
-        _queries = workload.Queries;
+        var (generator, _, queries) = SearchWorkload.Build(NoOfEntries, NoOfSearches);
+        _linear = new LinearSearch(generator);
+        _queries = queries;
         // A no-op sink. We measure the Report(...) dispatch cost, not UI marshaling (a headless
         // harness has no UI SynchronizationContext), so this captures the per-call overhead and
         // the effect of call frequency on the hot loop.

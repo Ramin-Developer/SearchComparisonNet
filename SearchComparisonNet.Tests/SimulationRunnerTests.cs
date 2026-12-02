@@ -21,7 +21,7 @@ public sealed class SimulationRunnerTests
         var clock = new ManualTimeProvider();
         var search = new FakeSearch { OnFindItem = () => clock.Advance(TimeSpan.FromTicks(1234)) };
 
-        var result = SimulationRunner.Run(search, new[] { 10, 20 }, clock, token: TestContext.Current.CancellationToken);
+        var result = SimulationRunner.Run(search, [10, 20], clock, token: TestContext.Current.CancellationToken);
 
         Assert.Equal(TimeSpan.FromTicks(2468), result.ElapsedTime);
         Assert.Equal(0.1234, result.AverageMilliseconds(2), 8);
@@ -35,7 +35,7 @@ public sealed class SimulationRunnerTests
         var reported = new List<double>();
         var progress = new SynchronousProgress(reported.Add);
 
-        SimulationRunner.Run(search, new[] { 1, 2, 3, 4, 5 }, progress,
+        SimulationRunner.Run(search, [1, 2, 3, 4, 5], progress,
             token: TestContext.Current.CancellationToken);
 
         Assert.NotEmpty(reported);
@@ -49,7 +49,7 @@ public sealed class SimulationRunnerTests
         using var cts = new CancellationTokenSource();
         cts.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => SimulationRunner.Run(search, new[] { 1 }, token: cts.Token));
+        Assert.Throws<OperationCanceledException>(() => SimulationRunner.Run(search, [1], token: cts.Token));
         Assert.Equal(0, search.FindItemCallCount);
     }
 
@@ -59,13 +59,13 @@ public sealed class SimulationRunnerTests
         using var cts = new CancellationTokenSource();
         var search = new FakeSearch { OnFindItem = cts.Cancel };
 
-        Assert.Throws<OperationCanceledException>(() => SimulationRunner.Run(search, new[] { 1, 2 }, token: cts.Token));
+        Assert.Throws<OperationCanceledException>(() => SimulationRunner.Run(search, [1, 2], token: cts.Token));
         Assert.Equal(1, search.FindItemCallCount);
     }
 
     [Fact]
     public void Run_null_search_throws_ArgumentNullException() =>
-        Assert.Throws<ArgumentNullException>(() => SimulationRunner.Run(null!, new[] { 1 }, token: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() => SimulationRunner.Run(null!, [1], token: TestContext.Current.CancellationToken));
 
     [Fact]
     public void Run_null_queries_throws_ArgumentNullException() =>
@@ -73,7 +73,7 @@ public sealed class SimulationRunnerTests
 
     [Fact]
     public void Run_empty_queries_throws_ArgumentOutOfRangeException() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => SimulationRunner.Run(new FakeSearch(), Array.Empty<int>(), token: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SimulationRunner.Run(new FakeSearch(), [], token: TestContext.Current.CancellationToken));
 
     private sealed class ManualTimeProvider : TimeProvider
     {

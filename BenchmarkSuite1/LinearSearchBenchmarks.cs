@@ -20,10 +20,10 @@ public class LinearSearchBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        var workload = SearchWorkload.Build(NoOfEntries, NoOfSearches);
-        _linear = new LinearSearch(workload.Generator);
-        _data = workload.SortedArray;
-        _queries = workload.Queries;
+        var (generator, sortedArray, queries) = SearchWorkload.Build(NoOfEntries, NoOfSearches);
+        _linear = new LinearSearch(generator);
+        _data = sortedArray;
+        _queries = queries;
     }
 
     [Benchmark(Baseline = true)]

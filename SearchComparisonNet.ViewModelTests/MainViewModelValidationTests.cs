@@ -49,7 +49,7 @@ public class MainViewModelValidationTests
         Assert.Multiple(
             () => Assert.False(sut.SimulateCommand.CanExecute(null)),
             () => Assert.Equal(ProblemConstants.InitialNoOfEntries, sut.NoOfEntries),
-            () => Assert.Equal(new[] { ProblemConstants.OutOfRangeNoOfEntriesMsg },
+            () => Assert.Equal([ProblemConstants.OutOfRangeNoOfEntriesMsg],
                 sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)).Cast<string>()));
     }
 
@@ -88,7 +88,7 @@ public class MainViewModelValidationTests
         Assert.Multiple(
             () => Assert.False(sut.SimulateCommand.CanExecute(null)),
             () => Assert.Equal(ProblemConstants.InitialNoOfSearches, sut.NoOfSearches),
-            () => Assert.Equal(new[] { ProblemConstants.OutOfRangeNoOfSearchesMsg },
+            () => Assert.Equal([ProblemConstants.OutOfRangeNoOfSearchesMsg],
                 sut.GetErrors(nameof(MainViewModel.NoOfSearchesText)).Cast<string>()));
     }
 
@@ -167,7 +167,7 @@ public class MainViewModelValidationTests
         Assert.False(sut.SimulateCommand.CanExecute(null));
         Assert.True(sut.HasErrors);
         Assert.Empty(sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)));
-        Assert.Equal(new[] { ProblemConstants.InvalidNoOfSearchesMsg },
+        Assert.Equal([ProblemConstants.InvalidNoOfSearchesMsg],
             sut.GetErrors(nameof(MainViewModel.NoOfSearchesText)).Cast<string>());
 
         sut.NoOfSearchesText = ProblemConstants.MinNoOfSearches.ToString();
@@ -184,7 +184,7 @@ public class MainViewModelValidationTests
 
         sut.NoOfEntriesText = value;
 
-        Assert.Equal(new[] { ProblemConstants.NullOrEmptyNoOfEntriesMsg },
+        Assert.Equal([ProblemConstants.NullOrEmptyNoOfEntriesMsg],
             sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)).Cast<string>());
         Assert.False(sut.SimulateCommand.CanExecute(null));
     }

@@ -7,9 +7,9 @@ public sealed class ValidEntryCountData : TheoryData<int>
 {
     public ValidEntryCountData()
     {
-        foreach (var count in Counts)
+        foreach (var count in _counts)
         { Add(count); }
     }
 
-    private static readonly int[] Counts = [1, 2, 5, 100, 1_000, 5_000];
+    private static readonly int[] _counts = [1, 2, 5, 100, 1_000, 5_000];
 }
