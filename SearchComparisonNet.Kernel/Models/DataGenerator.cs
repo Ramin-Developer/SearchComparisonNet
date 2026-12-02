@@ -10,10 +10,11 @@ public class DataGenerator : IDataGenerator
     internal DataGenerator(DataParameters dataParams, Random random, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(dataParams);
         Random = random;
         NoOfEntries = dataParams.NoOfEntries;
         MinValue = dataParams.MinEntryValue;
-        MaxValue = dataParams.MaxEntryValue;
+        MaxValue = DataParameters.CalculateMaxEntryValue(NoOfEntries);
         Data = GenerateData(token);
     }
 

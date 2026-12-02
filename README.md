@@ -24,6 +24,10 @@ simulations and inspecting results.
 - Validates input as it is entered: entries must be between 10,000 and 50,000,000 and searches
   between 1,000 and 500,000, inclusive. Invalid input shows an error and disables simulation.
 
+The kernel's `DataParameters` accepts entry counts from 1 through 429,496,729 inclusive, independently
+of the GUI limits. Invalid counts throw `ArgumentOutOfRangeException` on construction or assignment;
+large valid counts still require sufficient memory. The sampling upper bound remains exclusive.
+
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
