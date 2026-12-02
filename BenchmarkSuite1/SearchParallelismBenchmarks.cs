@@ -13,9 +13,7 @@ public class SearchParallelismBenchmarks
     private int[] _queries = null!;
 
     // Focus on the typical run scale, where the sequential bottleneck is most visible.
-    [Params(500_000)]
-    public int NoOfEntries { get; set; }
-
+    private const int NoOfEntries = 500_000;
     private const int NoOfSearches = 1_000;
 
     [GlobalSetup]
