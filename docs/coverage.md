@@ -13,9 +13,11 @@ Each test project emits a `coverage.cobertura.xml` under `TestResults\<guid>\`. 
 Cobertura files into a browsable HTML report, install `dotnet-reportgenerator-globaltool` and run it
 over `TestResults\**\coverage.cobertura.xml`.
 
-## Latest snapshot
+## Historical snapshot
 
-Measured over the full suite (185 tests: 115 Kernel + 70 ViewModel), all passing.
+This snapshot predates subsequent code and test changes, including removal of `SimulationResults`.
+It is retained for comparison, not as current coverage. Measured over the then-current full suite
+(185 tests: 115 Kernel + 70 ViewModel), all passing.
 
 | Scope | Line coverage |
 |-------|---------------|
@@ -44,8 +46,8 @@ declaration-heavy or UI-shell types that are not unit-tested by design.
 | `Kernel.Models.SimulationResults` | 0% | plain results DTO |
 | WPF shell: `Views`, `UserControls`, `Converters`, `App`, `ServiceCollectionExtensions` | 0% | UI plumbing, not unit-tested by design |
 
-### Untested-by-design
+### Historical test scope
 
-The WPF views/user controls (`.xaml.cs` + generated `.g.cs`), value converters, `App`, and the DI
-registration extension are exercised only at runtime, not by unit tests. Bringing these under test
-would require UI-level testing (see the deferred "Option C" in [`../../TODO.md`](../../TODO.md)).
+At the time of this snapshot the WPF views/user controls, value converters, `App`, and DI registration
+extension were not covered by unit tests. The suite has since gained converter and WPF dispatcher and
+binding tests; regenerate coverage for a current assessment. See [`../TODO.md`](../TODO.md).
