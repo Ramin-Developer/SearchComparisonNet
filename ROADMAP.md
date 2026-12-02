@@ -7,16 +7,15 @@ review backlog and completed-work record.
 
 ## 1. Validate kernel dataset inputs
 
-**Status:** Planned | **Effort:** Medium
+**Status:** Complete ([#17](https://github.com/Ramin-Developer/search-comparison-net/pull/17)) | **Effort:** Medium
 
-`DataParameters` accepts mutable, unchecked counts, and calculating `MaxEntryValue` can overflow.
-Define the kernel's supported domain independently of the GUI's input limits, and reject invalid
-counts explicitly before allocation or sampling. Consider making the parameters immutable, while
-assessing compatibility for external callers. Preserve the existing valid sampling range and
-exclusive upper-bound behavior.
+`DataParameters` now rejects nonpositive and overflowing entry counts on construction and assignment.
+Its setter remains available for valid values, and `DataGenerator` captures a consistent count and
+sampling bound. The kernel range is documented separately from the GUI limits; valid sampling retains
+its exclusive upper bound.
 
-**Validation:** Cover zero, negative, overflow and accepted boundary values; verify existing valid
-generation, ordering and cancellation behavior. Document any public API change.
+**Validation:** Boundary and invalid-assignment tests were added; the solution build and all 281
+kernel and view-model tests passed for #17.
 
 ## 2. Harden cancellation and progress lifetime
 
