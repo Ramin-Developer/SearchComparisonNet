@@ -1,70 +1,68 @@
 namespace SearchComparisonNet.ViewModelTests;
 
-// Exercises MainViewModel property-change notifications under a WPF SynchronizationContext.
-// The fixture sets DispatcherSynchronizationContext for the duration of this collection so that
-// any dispatcher-marshal path in the view model is exercised on the correct context.
-[Collection("WPF")]
 public class MainViewModelDispatcherTests
 {
-    // Verifies IsSimulating transitions True → False under a WPF SynchronizationContext.
-    // The DispatcherSynchronizationContext is set; the VM raises IsSimulating=false from the
-    // background task thread (current behavior — full marshal path is a future Option C step).
     [Fact]
-    public async Task SimulateCommand_transitions_IsSimulating_true_then_false()
-    {
-        var states = new List<bool>();
-
-        var sut = ViewModelFactory.Create();
-        sut.PropertyChanged += (_, e) =>
+    public Task SimulateCommand_transitions_IsSimulating_true_then_false() =>
+        WpfSynchronizationContextFixture.RunAsync(async () =>
         {
-            if (e.PropertyName == nameof(MainViewModel.IsSimulating))
-                states.Add(sut.IsSimulating);
-        };
+            var states = new List<bool>();
+            var sut = ViewModelFactory.Create();
+            sut.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MainViewModel.IsSimulating))
+                    states.Add(sut.IsSimulating);
+            };
 
-        await sut.SimulateCommand.ExecuteAsync(null);
+            await sut.SimulateCommand.ExecuteAsync(null);
 
-        Assert.Multiple(
-            () => Assert.Contains(true, states),
-            () => Assert.False(sut.IsSimulating));
-    }
+            Assert.Multiple(
+                () => Assert.Equal(new[] { true, false }, states),
+                () => Assert.False(sut.IsSimulating));
+        });
 
-    // Verifies that a completed simulation raises PropertyChanged for the iteration averages
-    // under a WPF SynchronizationContext. Elapsed-time averages are not asserted here because
-    // the FakeSearch completes in 0 ms, so those properties stay at 0 and SetProperty
-    // (CommunityToolkit) suppresses the notification when the value does not change.
     [Fact]
-    public async Task SimulateCommand_raises_result_properties_after_completion()
-    {
-        var changed = new List<string?>();
-
-        var sut = ViewModelFactory.Create();
-        sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
-
-        await sut.SimulateCommand.ExecuteAsync(null);
-
-        Assert.Multiple(
-            () => Assert.Contains(nameof(MainViewModel.LinearAvgNoOfIterations), changed),
-            () => Assert.Contains(nameof(MainViewModel.BinaryAvgNoOfIterations), changed));
-    }
-
-    // Verifies ProgressBarVisibility transitions (Hidden → Visible → Hidden) are raised
-    // on the same context, which is the dispatcher-marshal path exercised by SimulationRunner.
-    [Fact]
-    public async Task SimulateCommand_transitions_ProgressBarVisibility_on_same_context()
-    {
-        var visibilityChanges = new List<Visibility>();
-
-        var sut = ViewModelFactory.Create();
-        sut.PropertyChanged += (_, e) =>
+    public Task SimulateCommand_raises_result_properties_after_completion() =>
+        WpfSynchronizationContextFixture.RunAsync(async () =>
         {
-            if (e.PropertyName == nameof(MainViewModel.ProgressBarVisibility))
-                visibilityChanges.Add(sut.ProgressBarVisibility);
-        };
+            var changed = new List<string?>();
+            var sut = ViewModelFactory.Create();
+            sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
-        await sut.SimulateCommand.ExecuteAsync(null);
+            await sut.SimulateCommand.ExecuteAsync(null);
 
-        Assert.Multiple(
-            () => Assert.Contains(Visibility.Visible, visibilityChanges),
-            () => Assert.Equal(Visibility.Hidden, visibilityChanges[^1]));
-    }
+            Assert.Multiple(
+                () => Assert.Contains(nameof(MainViewModel.LinearAvgNoOfIterations), changed),
+                () => Assert.Contains(nameof(MainViewModel.BinaryAvgNoOfIterations), changed));
+        });
+
+    [Fact]
+    public Task SimulateCommand_reports_progress_and_visibility_on_the_dispatcher_thread() =>
+        WpfSynchronizationContextFixture.RunAsync(async () =>
+        {
+            var dispatcherThreadId = Environment.CurrentManagedThreadId;
+            var workerThreadId = 0;
+            var visibilityChanges = new System.Collections.Concurrent.ConcurrentQueue<(Visibility Value, int ThreadId)>();
+            var progressChanges = new System.Collections.Concurrent.ConcurrentQueue<(double Value, int ThreadId)>();
+            var linear = new FakeSearch { OnFindItem = () => Interlocked.CompareExchange(ref workerThreadId, Environment.CurrentManagedThreadId, 0) };
+            var sut = ViewModelFactory.Create(out _, new FakeSearchComparison(linear, new FakeSearch()));
+            sut.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MainViewModel.ProgressBarVisibility))
+                    visibilityChanges.Enqueue((sut.ProgressBarVisibility, Environment.CurrentManagedThreadId));
+                if (e.PropertyName == nameof(MainViewModel.ProgressBarValue))
+                    progressChanges.Enqueue((sut.ProgressBarValue, Environment.CurrentManagedThreadId));
+            };
+
+            await sut.SimulateCommand.ExecuteAsync(null);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+
+            Assert.Multiple(
+                () => Assert.NotEqual(0, workerThreadId),
+                () => Assert.NotEqual(dispatcherThreadId, workerThreadId),
+                () => Assert.Equal(new[] { Visibility.Visible, Visibility.Hidden }, visibilityChanges.Select(change => change.Value)),
+                () => Assert.All(visibilityChanges, change => Assert.Equal(dispatcherThreadId, change.ThreadId)),
+                () => Assert.Contains(progressChanges, change => change.Value == 100),
+                () => Assert.All(progressChanges, change => Assert.Equal(dispatcherThreadId, change.ThreadId)));
+        });
 }
