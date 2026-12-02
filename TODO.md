@@ -7,6 +7,11 @@ source of truth for outstanding items. Every change ships on its own branch as a
 
 ## Completed
 
+### Results and backlog cleanup (`chore/results-backlog-cleanup`)
+- Removed the unused public `ISimulationResults` and `SimulationResults` types. External consumers of
+  those types must migrate; the application uses `SimulationRunResult` for simulation totals.
+- Reconciled the GUI consolidation and dispatcher-test entries below against the current code.
+
 ### Comparison accuracy (`fix/comparison-accuracy`)
 - Run both algorithms on the same generated query sequence and calculate unrounded averages in milliseconds.
 - Format numeric results consistently under comma-decimal cultures and document timing overhead.
@@ -173,14 +178,9 @@ contract can be unit-tested headlessly (no WPF, no UI `SynchronizationContext`).
 All code-level findings from the review are now resolved (K-2 and K-5 shipped in PRs #18 and #19;
 G-4/G-6/G-7 and K-3 were reconciled earlier). No open code findings remain.
 
-### Polish backlog (lower priority, for later reference)
+### Polish backlog
 
-Non-blocking readability/robustness follow-ups captured so they are not lost:
-
-- **K-6 leftovers** - the `IndexOutOfRangeError` message `{0}` literal and the
-  `0 > index || index > NoOfEntries - 1` -> `index < 0 || index >= NoOfEntries` clarity tweak
-  remain open under K-6. *(Superseded by **C-1**: the setter and `IndexOutOfRangeError` are being
-  removed outright, which retires these leftovers.)*
+The K-6 setter and error-message leftovers were retired by C-1 below. No separate K-6 work remains.
 
 ### API-surface & consistency cleanup (C-1 .. C-8)
 
@@ -222,31 +222,24 @@ Non-blocking readability/robustness follow-ups captured so they are not lost:
   interface-mandated `IValueConverter` signature, so a shared base/helper would add indirection
   without removing real duplication.
 
-### GUI consolidation candidates (from the `refactor/gui` pre-merge review, deferred)
+### GUI consolidation review (reconciled)
 
-Layout/structure opportunities identified while reviewing the GUI for PR #24. Left out of that PR
-because they affect layout or are larger refactors; captured here for a future focused pass:
+The previously deferred candidates have already been addressed in the current GUI:
 
-- **`LabelStyle` default alignment** - the shared `LabelStyle` defaults to `HorizontalAlignment`/
-  `HorizontalContentAlignment="Center"`, but most labels override to `Left`. Flipping the default to
-  `Left` and only overriding the few centered headers would drop ~12 inline overrides (layout-affecting).
-- **Magic-number label widths** - the repeated `Width` values (93 / 95 / 50) across `InputControl`,
-  `SearchControl`, and `StatisticsControl` could become named `system:Double` constants alongside
-  `ControlHeight` for consistency.
-- **`StatusControl` hardcoded sizes** - `ProgressBar Height="20"` and `TextBlock Height="10"`/`Width="45"`
-  are hardcoded and unrelated to the shared `ControlHeight`; decide whether they should align.
-- **`StatisticsControl` Linear/Binary duplication** - the two result blocks are ~95% identical; extract
-  a small reusable UserControl or a parameterized `DataTemplate` (title + two bindings). Structural
-  refactor, best as its own branch.
+- `LabelStyle` defaults both horizontal alignments to `Left`; centered headers override them.
+- Shared `LabelHeaderWidth`, `LabelWidth`, and `LabelValueWidth` resources define label widths.
+- `StatusControl` uses `ControlHeight` for the progress bar and has no hardcoded text dimensions.
+- Linear and binary statistics both use the reusable `SimulationResultControl`.
 
-### Test-infrastructure options (deferred)
+No additional layout change is needed for these candidates.
+
+### Test-infrastructure options (completed)
 
 - **Option B** *(done - `test/cancellation-contract-g5`)* - extracted the cancellation-aware iteration
   logic into a Kernel-side (`net10.0`) `SimulationRunner` helper and unit-tested the G-5 cancellation
   contract (token honored, `OperationCanceledException` thrown) without WPF. See the Completed section above.
-- **Option C** - full VM testability: re-target the test project to `net10.0-windows`, add a GUI
-  `ProjectReference`, refactor `MainViewModel` for constructor injection (pairs with G-4), and add
-  a UI-`SynchronizationContext` fixture to exercise dispatcher marshaling. Largest effort.
+- **Option C** *(done)* - the Windows-targeted test project references the GUI, the view model uses
+  an injected factory, and the pumped STA dispatcher fixture exercises UI-thread notifications.
 
 ## Suggested ordering & effort
 
@@ -255,8 +248,5 @@ because they affect layout or are larger refactors; captured here for a future f
   C-6 evaluated and intentionally left unchanged - see above).
 - **Option B** has shipped (`test/cancellation-contract-g5`): the cancellation-aware loop now lives in
   the Kernel `SimulationRunner` with headless G-5 contract coverage.
-- **Option C** is partially in place already: the `ViewModelTests` project targets `net10.0-windows` and
-  references the GUI, and `MainViewModel` is exercised through a factory abstraction. What remains for
-  full VM testability is a UI-`SynchronizationContext` fixture to exercise dispatcher marshaling; schedule
-  deliberately.
-- The **Polish backlog** items are optional follow-ups, to be picked up opportunistically.
+- **Option C** is in place: view-model tests use the injected factory and a pumped STA dispatcher.
+- The formerly listed GUI consolidation candidates and K-6 leftovers are already resolved.
