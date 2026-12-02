@@ -11,7 +11,8 @@ simulations and inspecting results.
 
 ## What it does
 
-- Generates a sorted dataset of a configurable size (No. of Entries).
+- Generates a sorted dataset of a configurable size (No. of Entries) in the background. Cancel
+  can stop dataset generation as well as an active search simulation.
 - Runs a configurable number of randomized searches (No. of Searches) with both the linear and
   binary strategies over the same data.
 - Reports per-strategy averages (iteration count and elapsed time) so the two approaches can be

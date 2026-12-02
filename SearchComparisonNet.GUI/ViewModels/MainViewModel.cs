@@ -203,27 +203,28 @@ public partial class MainViewModel : ViewModelBase
         TargetIndex = null;
         TargetIndexNotFound = false;
         DataSample = string.Empty;
-
-        var searchComparison = _searchComparisonFactory.Create(NoOfEntries);
-        LinearSearch = searchComparison.LinearSearch;
-        BinarySearch = searchComparison.BinarySearch;
-        DataSample = BuildDataSample(BinarySearch);
-        var nextRandomNo = searchComparison.NextRandomNo;
+        LinearSearch = null;
+        BinarySearch = null;
+        var noOfEntries = NoOfEntries;
 
         IsSimulating = true;
-
-        // Progress is reported through IProgress<T>. Because the Progress<T> instance is
-        // created here on the UI thread, its callbacks marshal back to the UI thread, so the
-        // background simulation never touches UI-bound properties directly.
-        var progress = new Progress<double>(value => ProgressBarValue = value);
         ProgressBarVisibility = Visibility.Visible;
 
+        // Progress callbacks marshal back to the UI thread.
+        var progress = new Progress<double>(value => ProgressBarValue = value);
         try
         {
+            var searchComparison = await Task.Run(() => _searchComparisonFactory.Create(noOfEntries, token), token);
+            token.ThrowIfCancellationRequested();
+            LinearSearch = searchComparison.LinearSearch;
+            BinarySearch = searchComparison.BinarySearch;
+            DataSample = BuildDataSample(BinarySearch);
+            var nextRandomNo = searchComparison.NextRandomNo;
+
             // Linear and binary runs differ only in how aggressively their elapsed time is
             // rounded for display (1 vs 5 fractional digits); the loop itself is identical.
-            var linearResults = await RunSimulationAsync(LinearSearch!, nextRandomNo, roundDigits: 1, progress, token);
-            var binaryResults = await RunSimulationAsync(BinarySearch!, nextRandomNo, roundDigits: 5, progress, token);
+            var linearResults = await RunSimulationAsync(LinearSearch, nextRandomNo, roundDigits: 1, progress, token);
+            var binaryResults = await RunSimulationAsync(BinarySearch, nextRandomNo, roundDigits: 5, progress, token);
 
             LinearAvgNoOfIterations = linearResults.AvgNoOfIterations;
             LinearAvgElapsedTime = linearResults.AvgElapsedTime;
@@ -233,7 +234,7 @@ public partial class MainViewModel : ViewModelBase
 
             IsSearchEnabled = true;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             // Cancellation is a normal outcome, not an error: leave results as-is and keep
             // the search panel disabled since the run did not complete.

@@ -50,6 +50,45 @@ public class DataGeneratorTests
             () => Assert.InRange(generator.Data[0], generator.MinValue, generator.MaxValue - 1));
     }
 
+    [Fact]
+    public void Already_cancelled_token_prevents_dataset_creation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        var exception = Assert.Throws<OperationCanceledException>(() =>
+            new DataGenerator(new DataParameters(5_000), cancellation.Token));
+
+        Assert.Equal(cancellation.Token, exception.CancellationToken);
+    }
+
+    [Fact]
+    public void Factory_forwards_cancellation_to_dataset_creation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        var exception = Assert.Throws<OperationCanceledException>(() =>
+            new SearchComparisonFactory().Create(5_000, cancellation.Token));
+
+        Assert.Equal(cancellation.Token, exception.CancellationToken);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(1)]
+    public void Cancellation_during_sampling_stops_before_generation_returns(int noOfEntries)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var random = new CancellingRandom(cancellation);
+
+        var exception = Assert.Throws<OperationCanceledException>(() =>
+            new DataGenerator(new DataParameters(noOfEntries), random, cancellation.Token));
+
+        Assert.Equal(cancellation.Token, exception.CancellationToken);
+        Assert.Equal(1, random.Calls);
+    }
+
     public static TheoryData<int> RandomProbeCounts => new() { 1, 10, 1_000 };
 
     [Theory]
@@ -61,5 +100,17 @@ public class DataGeneratorTests
         var probes = Enumerable.Range(0, 1_000).Select(_ => generator.NextRandomNo());
 
         Assert.All(probes, value => Assert.InRange(value, generator.MinValue, generator.MaxValue - 1));
+    }
+
+    private sealed class CancellingRandom(CancellationTokenSource cancellation) : Random
+    {
+        public int Calls { get; private set; }
+
+        public override int Next(int minValue, int maxValue)
+        {
+            Calls++;
+            cancellation.Cancel();
+            return minValue;
+        }
     }
 }

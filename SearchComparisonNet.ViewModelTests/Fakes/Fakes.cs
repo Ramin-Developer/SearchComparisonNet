@@ -87,8 +87,9 @@ public sealed class FakeSearchComparisonFactory : ISearchComparisonFactory
 
     public int? LastNoOfEntries { get; private set; }
 
-    public ISearchComparison Create(int noOfEntries)
+    public ISearchComparison Create(int noOfEntries, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         CreateCallCount++;
         LastNoOfEntries = noOfEntries;
         return _comparison;

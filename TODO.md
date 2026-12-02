@@ -7,6 +7,10 @@ source of truth for outstanding items. Every change ships on its own branch as a
 
 ## Completed
 
+### Responsive dataset generation (`fix/cancellable-dataset-generation`)
+- Run dataset creation off the WPF dispatcher and make sampling and sorted materialization cancellable.
+- Keep simulation and cancellation state active throughout creation and reset it on cancellation or failure.
+
 ### Input validation (`fix/input-validation`)
 - Enforce the configured inclusive ranges and expose per-field errors through WPF validation.
 - Validate input as it is edited, preserve the entered integer without display rounding, and notify
