@@ -68,6 +68,23 @@ public class NumStringConverterTests
     }
 
     [Fact]
+    public void Convert_formats_fractional_averages_under_comma_decimal_culture()
+    {
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+
+            Assert.Equal("0.123", Convert(0.1234));
+            Assert.Equal("1.23E-05", Convert(0.00001234));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
+    }
+
+    [Fact]
     public void ConvertBack_uses_invariant_decimal_separator_under_comma_decimal_culture()
     {
         var previousCulture = CultureInfo.CurrentCulture;

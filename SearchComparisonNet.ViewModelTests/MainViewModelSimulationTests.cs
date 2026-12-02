@@ -55,6 +55,43 @@ public class MainViewModelSimulationTests
     }
 
     [Fact]
+    public async Task Simulation_uses_identical_random_queries_for_both_searches()
+    {
+        var linearValues = new List<int>();
+        var binaryValues = new List<int>();
+        var linear = new FakeSearch { OnFindValue = linearValues.Add };
+        var binary = new FakeSearch { OnFindValue = binaryValues.Add };
+        var comparison = new SequenceComparison(linear, binary);
+        var sut = ViewModelFactory.Create(out _, comparison);
+        sut.NoOfSearchesText = "1000";
+
+        await sut.SimulateCommand.ExecuteAsync(null);
+
+        Assert.Equal(1000, comparison.GeneratedCount);
+        Assert.Equal(Enumerable.Range(1, 1000), linearValues);
+        Assert.Equal(linearValues, binaryValues);
+    }
+
+    [Fact]
+    public async Task Cancelling_during_query_generation_stops_before_searching()
+    {
+        var searchCalls = 0;
+        var linear = new FakeSearch { OnFindItem = () => searchCalls++ };
+        var binary = new FakeSearch { OnFindItem = () => searchCalls++ };
+        var comparison = new SequenceComparison(linear, binary);
+        var sut = ViewModelFactory.Create(out _, comparison);
+        comparison.OnGenerate = () => sut.SimulateCommand.Cancel();
+
+        await sut.SimulateCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, comparison.GeneratedCount);
+        Assert.Equal(0, searchCalls);
+        Assert.False(sut.IsSimulating);
+        Assert.False(sut.IsSearchEnabled);
+        Assert.True(sut.SimulateCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task Simulation_resets_state_when_finished()
     {
         var sut = CreateForRun(noOfSearches: 1_000, linearIterations: 1, binaryIterations: 1, out _);
@@ -124,5 +161,19 @@ public class MainViewModelSimulationTests
         await sut.SimulateCommand.ExecuteAsync(null);
 
         Assert.Equal("0, 1, 2, ..., 3, 4, 5, ..., 7, 8, 9", sut.DataSample);
+    }
+
+    private sealed class SequenceComparison(ISearch linear, ISearch binary) : ISearchComparison
+    {
+        public ISearch LinearSearch { get; } = linear;
+        public ISearch BinarySearch { get; } = binary;
+        public int GeneratedCount { get; private set; }
+        public Action? OnGenerate { get; set; }
+        public Func<int> NextRandomNo => () =>
+        {
+            GeneratedCount++;
+            OnGenerate?.Invoke();
+            return GeneratedCount;
+        };
     }
 }
