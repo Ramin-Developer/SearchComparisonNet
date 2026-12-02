@@ -74,8 +74,9 @@ while the project-specific .NET solution and application code remain intact.
 
 All changes—including documentation-only changes—go through pull requests into `main` rather than
 being pushed directly. Each change ships on its own focused branch. See
-[`TODO.md`](TODO.md) for the current backlog and
-[`docs/review/solution-review.md`](docs/review/solution-review.md) for the standing code review.
+[`ROADMAP.md`](ROADMAP.md) for planned follow-up work, [`TODO.md`](TODO.md) for the historical
+review backlog and completed work, and [`docs/review/solution-review.md`](docs/review/solution-review.md)
+for the standing code review.
 
 ## License
 
