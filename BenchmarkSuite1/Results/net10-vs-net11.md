@@ -2,6 +2,8 @@
 
 Run on 2026-12-02 against commit `49766fae7ece452863b7b37828b5fa26ea71773d`. This is an exploratory runtime comparison, not an upgrade or a C# 15 comparison.
 
+A [quieter-environment rerun](net10-vs-net11-quiet.md) is available alongside this initial run.
+
 ## Setup
 
 - Windows 11, Intel Core i7-14700K (20 cores, 28 logical processors), 64 GB RAM.
