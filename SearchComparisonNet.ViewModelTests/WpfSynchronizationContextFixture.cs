@@ -1,22 +1,61 @@
 namespace SearchComparisonNet.ViewModelTests;
 
-// Sets a DispatcherSynchronizationContext for the duration of a test class so that
-// MainViewModel's property-change notifications can be asserted on the calling context.
-// Used via [Collection("WPF")] on any test class that needs dispatcher marshaling.
-public sealed class WpfSynchronizationContextFixture : IDisposable
+internal static class WpfSynchronizationContextFixture
 {
-    private readonly SynchronizationContext? _previous;
-
-    public WpfSynchronizationContextFixture()
+    public static async Task RunAsync(Func<Task> test)
     {
-        _previous = SynchronizationContext.Current;
-        SynchronizationContext.SetSynchronizationContext(
-            new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var shutdown = new CancellationTokenSource();
+        var shutdownToken = shutdown.Token;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var dispatcher = Dispatcher.CurrentDispatcher;
+                using var registration = shutdownToken.Register(() =>
+                {
+                    if (!dispatcher.HasShutdownStarted)
+                        dispatcher.BeginInvokeShutdown(DispatcherPriority.Send);
+                });
+                SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
+                Exception? failure = null;
+                dispatcher.BeginInvoke(async () =>
+                {
+                    try
+                    {
+                        await test();
+                    }
+                    catch (Exception ex)
+                    {
+                        failure = ex;
+                    }
+                    finally
+                    {
+                        dispatcher.BeginInvokeShutdown(DispatcherPriority.Background);
+                    }
+                });
+                Dispatcher.Run();
+                if (failure is null)
+                    completion.TrySetResult();
+                else
+                    completion.TrySetException(failure);
+            }
+            catch (Exception ex)
+            {
+                completion.TrySetException(ex);
+            }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+
+        try
+        {
+            await completion.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            if (!completion.Task.IsCompleted)
+                shutdown.Cancel();
+        }
     }
-
-    public void Dispose() =>
-        SynchronizationContext.SetSynchronizationContext(_previous);
 }
-
-[CollectionDefinition("WPF")]
-public class WpfFixtureGroup : ICollectionFixture<WpfSynchronizationContextFixture> { }

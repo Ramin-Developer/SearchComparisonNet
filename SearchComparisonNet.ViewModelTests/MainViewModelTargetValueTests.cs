@@ -39,33 +39,20 @@ public class MainViewModelTargetValueTests
         Assert.False(sut.TargetIndexNotFound);
     }
 
-    [Fact]
-    public async Task Searching_forwards_value_to_binary_search()
+    [Theory]
+    [InlineData(99)]
+    [InlineData(-250)]
+    public async Task Searching_forwards_target_value_unchanged(int targetValue)
     {
         var binary = new FakeSearch(targetIndex: 3);
         var comparison = new FakeSearchComparison(new FakeSearch(), binary);
         var sut = ViewModelFactory.Create(out _, comparison);
         await sut.SimulateCommand.ExecuteAsync(null);
 
-        sut.TargetValue = 99;
+        sut.TargetValue = targetValue;
         sut.SearchCommand.Execute(null);
 
-        // The exact value set on TargetValue must reach FindItem unchanged (no lossy parse).
-        Assert.Equal(99, binary.LastSearchedValue);
-    }
-
-    [Fact]
-    public async Task Negative_target_value_is_forwarded_unchanged()
-    {
-        var binary = new FakeSearch(targetIndex: 3);
-        var comparison = new FakeSearchComparison(new FakeSearch(), binary);
-        var sut = ViewModelFactory.Create(out _, comparison);
-        await sut.SimulateCommand.ExecuteAsync(null);
-
-        sut.TargetValue = -250;
-        sut.SearchCommand.Execute(null);
-
-        Assert.Equal(-250, binary.LastSearchedValue);
+        Assert.Equal(targetValue, binary.LastSearchedValue);
     }
 
     [Fact]

@@ -69,7 +69,7 @@ public class MainViewModelSimulationTests
     }
 
     [Fact]
-    public async Task Simulate_command_is_disabled_again_after_completion()
+    public async Task Simulate_is_enabled_and_cancel_is_disabled_after_completion()
     {
         var sut = CreateForRun(noOfSearches: 1_000, linearIterations: 1, binaryIterations: 1, out _);
 

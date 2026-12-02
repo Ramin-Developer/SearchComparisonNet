@@ -67,11 +67,23 @@ public class NumStringConverterTests
             () => Assert.Equal(1.5d, result));
     }
 
-    // The InvariantCulture fix: "1.5" must parse as one-point-five (not fifteen) irrespective of the
-    // ambient culture's decimal separator.
     [Fact]
-    public void ConvertBack_uses_invariant_decimal_separator() =>
-        Assert.Equal(1.5d, ConvertBack("1.5"));
+    public void ConvertBack_uses_invariant_decimal_separator_under_comma_decimal_culture()
+    {
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+
+            var result = Sut.ConvertBack("1.5", typeof(object), null, CultureInfo.CurrentCulture);
+
+            Assert.Equal(1.5d, Assert.IsType<double>(result));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
+    }
 
     [Fact]
     public void ConvertBack_non_numeric_returns_original_string() =>
