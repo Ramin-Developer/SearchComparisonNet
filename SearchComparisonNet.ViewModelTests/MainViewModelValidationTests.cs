@@ -12,10 +12,6 @@ internal static class ViewModelFactory
     public static MainViewModel Create() => new(new FakeSearchComparisonFactory());
 }
 
-// NOTE: ViewModelBase.HasErrors is currently always false (PropErrors is never populated by the
-// validation flow), so these tests assert the *observable* input contract: SimulateCommand
-// becomes non-executable when input is invalid (driven by IsInputValid) and executable again
-// once input is restored.
 public class MainViewModelValidationTests
 {
     [Fact]
@@ -42,32 +38,31 @@ public class MainViewModelValidationTests
         Assert.False(sut.SimulateCommand.CanExecute(null));
     }
 
-    // NOTE: Per-keystroke validation only checks the *text* rule (NotEmpty + parseable int). The
-    // inclusive-range rule is declared on the parsed NoOfEntries property and is NOT included in
-    // the keystroke validation, so a numeric out-of-range value is treated as valid input here and
-    // still flows into NoOfEntries. These tests lock in that actual behavior.
-    [Fact]
-    public void Below_range_entries_text_is_format_valid_and_updates_NoOfEntries()
+    [Theory]
+    [ClassData(typeof(OutOfRangeEntriesData))]
+    public void Out_of_range_entries_block_simulation_and_preserve_last_valid_value(int value)
     {
         var sut = ViewModelFactory.Create();
-        var belowRange = ProblemConstants.MinNoOfEntries - 1;
 
-        sut.NoOfEntriesText = belowRange.ToString();
+        sut.NoOfEntriesText = value.ToString();
 
-        Assert.True(sut.SimulateCommand.CanExecute(null));
-        Assert.Equal(belowRange, sut.NoOfEntries);
+        Assert.Multiple(
+            () => Assert.False(sut.SimulateCommand.CanExecute(null)),
+            () => Assert.Equal(ProblemConstants.InitialNoOfEntries, sut.NoOfEntries),
+            () => Assert.Equal(new[] { ProblemConstants.OutOfRangeNoOfEntriesMsg },
+                sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)).Cast<string>()));
     }
 
-    [Fact]
-    public void Above_range_entries_text_is_format_valid_and_updates_NoOfEntries()
+    [Theory]
+    [ClassData(typeof(InRangeEntriesData))]
+    public void Inclusive_entry_boundaries_are_valid(int value)
     {
         var sut = ViewModelFactory.Create();
-        var aboveRange = ProblemConstants.MaxNoOfEntries + 1;
 
-        sut.NoOfEntriesText = aboveRange.ToString();
+        sut.NoOfEntriesText = value.ToString();
 
         Assert.True(sut.SimulateCommand.CanExecute(null));
-        Assert.Equal(aboveRange, sut.NoOfEntries);
+        Assert.Equal(value, sut.NoOfEntries);
     }
 
     [Theory]
@@ -82,28 +77,31 @@ public class MainViewModelValidationTests
         Assert.False(sut.SimulateCommand.CanExecute(null));
     }
 
-    [Fact]
-    public void Below_range_searches_text_is_format_valid_and_updates_NoOfSearches()
+    [Theory]
+    [ClassData(typeof(OutOfRangeSearchesData))]
+    public void Out_of_range_searches_block_simulation_and_preserve_last_valid_value(int value)
     {
         var sut = ViewModelFactory.Create();
-        var belowRange = ProblemConstants.MinNoOfSearches - 1;
 
-        sut.NoOfSearchesText = belowRange.ToString();
+        sut.NoOfSearchesText = value.ToString();
 
-        Assert.True(sut.SimulateCommand.CanExecute(null));
-        Assert.Equal(belowRange, sut.NoOfSearches);
+        Assert.Multiple(
+            () => Assert.False(sut.SimulateCommand.CanExecute(null)),
+            () => Assert.Equal(ProblemConstants.InitialNoOfSearches, sut.NoOfSearches),
+            () => Assert.Equal(new[] { ProblemConstants.OutOfRangeNoOfSearchesMsg },
+                sut.GetErrors(nameof(MainViewModel.NoOfSearchesText)).Cast<string>()));
     }
 
-    [Fact]
-    public void Above_range_searches_text_is_format_valid_and_updates_NoOfSearches()
+    [Theory]
+    [ClassData(typeof(InRangeSearchesData))]
+    public void Inclusive_search_boundaries_are_valid(int value)
     {
         var sut = ViewModelFactory.Create();
-        var aboveRange = ProblemConstants.MaxNoOfSearches + 1;
 
-        sut.NoOfSearchesText = aboveRange.ToString();
+        sut.NoOfSearchesText = value.ToString();
 
         Assert.True(sut.SimulateCommand.CanExecute(null));
-        Assert.Equal(aboveRange, sut.NoOfSearches);
+        Assert.Equal(value, sut.NoOfSearches);
     }
 
     [Fact]
@@ -129,5 +127,65 @@ public class MainViewModelValidationTests
 
         Assert.True(sut.SimulateCommand.CanExecute(null));
         Assert.Equal(value, sut.NoOfEntries);
+    }
+
+    [Fact]
+    public void CanExecuteChanged_observes_updated_validity_on_failure_and_recovery()
+    {
+        var sut = ViewModelFactory.Create();
+        var states = new List<bool>();
+        sut.SimulateCommand.CanExecuteChanged += (_, _) => states.Add(sut.SimulateCommand.CanExecute(null));
+
+        sut.NoOfEntriesText = "0";
+        sut.NoOfEntriesText = ProblemConstants.MinNoOfEntries.ToString();
+
+        Assert.Equal(new[] { false, true }, states);
+    }
+
+    [Fact]
+    public void Invalid_input_does_not_end_an_active_simulation()
+    {
+        var sut = ViewModelFactory.Create();
+        sut.IsSimulating = true;
+
+        sut.NoOfEntriesText = "invalid";
+
+        Assert.True(sut.IsSimulating);
+        Assert.True(sut.CancelCommand.CanExecute(null));
+        Assert.False(sut.SimulateCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Correcting_one_of_two_invalid_inputs_keeps_simulation_disabled()
+    {
+        var sut = ViewModelFactory.Create();
+        sut.NoOfEntriesText = "0";
+        sut.NoOfSearchesText = "invalid";
+
+        sut.NoOfEntriesText = ProblemConstants.MinNoOfEntries.ToString();
+
+        Assert.False(sut.SimulateCommand.CanExecute(null));
+        Assert.True(sut.HasErrors);
+        Assert.Empty(sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)));
+        Assert.Equal(new[] { ProblemConstants.InvalidNoOfSearchesMsg },
+            sut.GetErrors(nameof(MainViewModel.NoOfSearchesText)).Cast<string>());
+
+        sut.NoOfSearchesText = ProblemConstants.MinNoOfSearches.ToString();
+        Assert.True(sut.SimulateCommand.CanExecute(null));
+        Assert.False(sut.HasErrors);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void Blank_entries_report_the_required_message(string value)
+    {
+        var sut = ViewModelFactory.Create();
+
+        sut.NoOfEntriesText = value;
+
+        Assert.Equal(new[] { ProblemConstants.NullOrEmptyNoOfEntriesMsg },
+            sut.GetErrors(nameof(MainViewModel.NoOfEntriesText)).Cast<string>());
+        Assert.False(sut.SimulateCommand.CanExecute(null));
     }
 }

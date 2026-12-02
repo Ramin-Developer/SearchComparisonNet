@@ -28,16 +28,16 @@
                Width="{StaticResource LabelWidth}" Content="No. of Entries" />
 
         <TextBox Grid.Row ="1" Grid.Column="1" Style="{StaticResource TextErrorStyle}" Width="55" HorizontalAlignment="Right" 
-                 Text="{Binding NoOfEntriesText, Mode=TwoWay, UpdateSourceTrigger=LostFocus,
-                 ValidatesOnNotifyDataErrors=True, Converter={StaticResource NumStringConverter}}"
+                 Text="{Binding NoOfEntriesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                 ValidatesOnNotifyDataErrors=True}"
                  IsEnabled="{Binding IsSimulating, Converter={StaticResource NegativeConverter}}"/>
 
         <Label Grid.Row ="2" Grid.Column="0" Style="{StaticResource LabelStyle}"
                Width="{StaticResource LabelWidth}" Content="No. of Searches" />
 
         <TextBox Grid.Row ="2" Grid.Column="1" Style="{StaticResource TextErrorStyle}" Width="55" HorizontalAlignment="Right" 
-                 Text="{Binding NoOfSearchesText, Mode=TwoWay, UpdateSourceTrigger=LostFocus,
-                 ValidatesOnNotifyDataErrors=True, Converter={StaticResource NumStringConverter}}"
+                 Text="{Binding NoOfSearchesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                 ValidatesOnNotifyDataErrors=True}"
                  IsEnabled="{Binding IsSimulating, Converter={StaticResource NegativeConverter}}" />
     </Grid>
 </UserControl>

@@ -93,28 +93,23 @@ public partial class MainViewModel : ViewModelBase
     }
 
     partial void OnNoOfEntriesTextChanged(string value) =>
-        IsNoOfEntriesValid = ValidateAndParse(value, nameof(NoOfEntriesText), parsed => NoOfEntries = parsed);
+        ValidateAndParse(value, nameof(NoOfEntriesText), parsed => NoOfEntries = parsed,
+            valid => IsNoOfEntriesValid = valid);
 
     partial void OnNoOfSearchesTextChanged(string value) =>
-        IsNoOfSearchesValid = ValidateAndParse(value, nameof(NoOfSearchesText), parsed => NoOfSearches = parsed);
+        ValidateAndParse(value, nameof(NoOfSearchesText), parsed => NoOfSearches = parsed,
+            valid => IsNoOfSearchesValid = valid);
 
-    // Validates a single text property, refreshes command/button state, and on success parses the
-    // value into the matching integer property. Returns whether the text property is valid.
-    private bool ValidateAndParse(string value, string propertyName, Action<int> setParsedValue)
+    private void ValidateAndParse(string value, string propertyName, Action<int> setParsedValue, Action<bool> setValid)
     {
-        var isValid = InputValidation.Validate(this, context => context.IncludeProperties(propertyName)).IsValid;
+        var result = InputValidation.Validate(this, context => context.IncludeProperties(propertyName));
+        if (result.IsValid)
+            setParsedValue(int.Parse(value, CultureInfo.CurrentCulture));
+
+        setValid(result.IsValid);
+        SetErrors(propertyName, result.Errors.Select(error => error.ErrorMessage));
         OnPropertyChanged(nameof(IsInputValid));
         UpdateButtonFunctionality();
-
-        if (!isValid)
-        {
-            IsSimulating = false;
-            return false;
-        }
-
-        _ = int.TryParse(value, out var parsed);
-        setParsedValue(parsed);
-        return true;
     }
 
     // The lookup is no longer implicit: it runs on demand via SearchCommand (button or Enter).

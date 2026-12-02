@@ -19,6 +19,8 @@ simulations and inspecting results.
 - Supports a single on-demand lookup for a specific target value, showing its index (or `-1` with a
   "Not Found" hint when the value is absent).
 - Shows a compact preview of the generated collection (first, middle, and last values).
+- Validates input as it is entered: entries must be between 10,000 and 50,000,000 and searches
+  between 1,000 and 500,000, inclusive. Invalid input shows an error and disables simulation.
 
 ## Prerequisites
 

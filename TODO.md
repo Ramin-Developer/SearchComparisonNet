@@ -7,6 +7,11 @@ source of truth for outstanding items. Every change ships on its own branch as a
 
 ## Completed
 
+### Input validation (`fix/input-validation`)
+- Enforce the configured inclusive ranges and expose per-field errors through WPF validation.
+- Validate input as it is edited, preserve the entered integer without display rounding, and notify
+  commands after validity changes. Invalid input leaves the last valid numeric value unchanged.
+
 ### Performance & concurrency investigation (`perf/concurrency`, merged)
 Measurement-driven pass over the search/data-generation path. All conclusions were
 validated with BenchmarkDotNet (CPU + `MemoryDiagnoser`) and the full test suite.
