@@ -102,3 +102,15 @@ benchmark-only batched variants; the existing unseeded full-session benchmark re
 
 **Results:** The [seeded report](BenchmarkSuite1/Results/seeded-simulation.md) documents the measured
 fingerprints, timings and limitations. The evidence does not justify changing production progress.
+
+## 9. Investigate per-search result allocations
+
+**Status:** Investigation complete; no production change | **Effort:** Measurement first
+
+A benchmark-only value-result prototype avoided the measured per-query result allocations and ran
+faster in the measured cases. Its different search implementation and call path prevent attributing
+the timing difference to allocation alone; changing the interface-returned result to a struct would
+box it. The public API and application behavior remain unchanged.
+
+**Results:** The [allocation report](BenchmarkSuite1/Results/search-result-allocation.md) documents
+measurements, semantic checks, limitations and the evidence needed before a production change.
