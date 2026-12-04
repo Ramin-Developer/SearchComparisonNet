@@ -7,4 +7,5 @@
   <Project Path="SearchComparisonNet.Kernel/SearchComparisonNet.Kernel.csproj" />
   <Project Path="SearchComparisonNet.Tests/SearchComparisonNet.Tests.csproj" />
   <Project Path="SearchComparisonNet.ViewModelTests/SearchComparisonNet.ViewModelTests.csproj" />
+  <Project Path="WpfResponsivenessProbe/WpfResponsivenessProbe.csproj" />
 </Solution>
