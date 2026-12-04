@@ -97,6 +97,28 @@ public class MainViewModelGenerationTests
             Assert.False(sut.CancelCommand.CanExecute(null));
         });
 
+    [Fact]
+    public async Task Search_failure_clears_incomplete_data_but_preserves_completed_aggregates()
+    {
+        var linear = new FakeSearch(noOfIterations: 2);
+        var binary = new FakeSearch(noOfIterations: 3) { NoOfEntries = 10 };
+        var sut = new MainViewModel(new ControlledFactory(_ => new FakeSearchComparison(linear, binary)));
+        sut.NoOfSearchesText = "1000";
+
+        await sut.SimulateCommand.ExecuteAsync(null);
+
+        linear.OnFindItem = () => throw new InvalidOperationException("Search failed");
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => sut.SimulateCommand.ExecuteAsync(null));
+
+        Assert.Multiple(
+            () => Assert.Equal("Search failed", error.Message),
+            () => Assert.Equal(2, sut.LinearAvgNoOfIterations),
+            () => Assert.Equal(3, sut.BinaryAvgNoOfIterations),
+            () => Assert.Equal(string.Empty, sut.DataSample),
+            () => Assert.False(sut.IsSearchEnabled),
+            () => Assert.False(sut.IsSimulating));
+    }
+
     private sealed class ControlledFactory(Func<CancellationToken, ISearchComparison> create) : ISearchComparisonFactory
     {
         public ISearchComparison Create(int noOfEntries, CancellationToken token = default) => create(token);

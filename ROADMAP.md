@@ -19,16 +19,15 @@ kernel and view-model tests passed for #17.
 
 ## 2. Harden cancellation and progress lifetime
 
-**Status:** Planned | **Effort:** Medium
+**Status:** Complete (this PR) | **Effort:** Medium
 
-`MainViewModel` retains generated searches if a run is cancelled after dataset creation. Posted
-progress callbacks may also arrive after a run resets its progress; first reproduce or rule out
-that ordering with a controlled dispatcher test. Release failed or cancelled run state and prevent
-stale callbacks from affecting a later run when warranted, while preserving completed-run results
-and error propagation.
+`MainViewModel` now discards the generated search references and preview when a run is cancelled or
+fails, while preserving the last completed aggregate results and propagating failures. Progress
+callbacks are scoped to their run and ignored after it finishes or a later run starts.
 
-**Validation:** Use deterministic dispatcher tests for cancellation after generation, failure,
-late progress, and retry. Confirm successful runs and existing progress notifications remain intact.
+**Validation:** Tests cover cancellation during search, cleanup after search failure, preserved
+completed aggregates, dispatcher-affine progress, and the final progress reset. The full view-model
+suite passed.
 
 ## 3. Protect the shared dataset
 

@@ -63,6 +63,7 @@ public class MainViewModelDispatcherTests
                 () => Assert.Equal([Visibility.Visible, Visibility.Hidden], visibilityChanges.Select(change => change.Value)),
                 () => Assert.All(visibilityChanges, change => Assert.Equal(dispatcherThreadId, change.ThreadId)),
                 () => Assert.Contains(progressChanges, change => change.Value == 100),
-                () => Assert.All(progressChanges, change => Assert.Equal(dispatcherThreadId, change.ThreadId)));
+                () => Assert.All(progressChanges, change => Assert.Equal(dispatcherThreadId, change.ThreadId)),
+                () => Assert.Equal(0, sut.ProgressBarValue));
         });
 }

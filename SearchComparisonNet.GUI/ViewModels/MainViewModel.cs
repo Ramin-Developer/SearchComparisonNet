@@ -1,8 +1,9 @@
-﻿namespace SearchComparisonNet.GUI.ViewModels;
+namespace SearchComparisonNet.GUI.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
     private readonly ISearchComparisonFactory _searchComparisonFactory;
+    private long _simulationRunId;
 
     // Minimum wall-clock interval between progress reports. Report(...) marshals to the UI thread,
     // so this bounds progress-bar updates to ~5 per second regardless of NoOfSearches.
@@ -207,12 +208,17 @@ public partial class MainViewModel : ViewModelBase
         BinarySearch = null;
         var noOfEntries = NoOfEntries;
         var noOfSearches = NoOfSearches;
+        var runId = ++_simulationRunId;
 
         IsSimulating = true;
         ProgressBarVisibility = Visibility.Visible;
 
-        // Progress callbacks marshal back to the UI thread.
-        var progress = new Progress<double>(value => ProgressBarValue = value);
+        // Progress callbacks marshal back to the UI thread. Ignore callbacks queued by a finished run.
+        var progress = new Progress<double>(value =>
+        {
+            if (runId == _simulationRunId && IsSimulating)
+                ProgressBarValue = value;
+        });
         try
         {
             var (searchComparison, queries) = await Task.Run(() =>
@@ -251,6 +257,13 @@ public partial class MainViewModel : ViewModelBase
         }
         finally
         {
+            if (!IsSearchEnabled)
+            {
+                LinearSearch = null;
+                BinarySearch = null;
+                DataSample = string.Empty;
+            }
+
             // Always run on the UI thread (continuation after await), so resetting the
             // progress bar here is thread-safe and deterministic.
             ProgressBarValue = 0;
