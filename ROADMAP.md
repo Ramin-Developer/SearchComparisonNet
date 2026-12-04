@@ -60,12 +60,14 @@ A headless BenchmarkDotNet comparison found that a benchmark-only variant batchi
 policy checks every 64 queries ran 15%-26% faster than the production runner in the measured
 loop-only cases. A subsequent headless full-session comparison including dataset creation, query
 generation and both algorithms did not establish a reliable benefit at the default workload: the
-direction changed between runs and the results were noisy. Neither investigation measured WPF UI
-latency. Batching can delay progress checks by up to 63 queries, so no production optimization is
-proposed without an explicit responsiveness contract, semantic tests and UI-level measurement.
+direction changed between runs and the results were noisy. A WPF probe subsequently measured a
+production-only dispatcher responsiveness baseline; it did not measure the batched candidate.
+Batching can delay progress checks by up to 63 queries, so no production optimization is proposed
+without an explicit responsiveness contract, semantic tests and a comparable UI-level measurement.
 
-**Results:** [Loop-only report](BenchmarkSuite1/Results/simulation-runner-overhead.md) and
-[full-session report](BenchmarkSuite1/Results/simulation-full-session.md) document the workloads,
+**Results:** [Loop-only report](BenchmarkSuite1/Results/simulation-runner-overhead.md),
+[full-session report](BenchmarkSuite1/Results/simulation-full-session.md) and
+[WPF responsiveness baseline](BenchmarkSuite1/Results/wpf-responsiveness.md) document the workloads,
 environment, means, uncertainty, methodology and limitations.
 
 ## 6. Reconcile package-management documentation
