@@ -102,8 +102,10 @@ public class MainViewModelGenerationTests
     {
         var linear = new FakeSearch(noOfIterations: 2);
         var binary = new FakeSearch(noOfIterations: 3) { NoOfEntries = 10 };
-        var sut = new MainViewModel(new ControlledFactory(_ => new FakeSearchComparison(linear, binary)));
-        sut.NoOfSearchesText = "1000";
+        var sut = new MainViewModel(new ControlledFactory(_ => new FakeSearchComparison(linear, binary)))
+        {
+            NoOfSearchesText = "1000"
+        };
 
         await sut.SimulateCommand.ExecuteAsync(null);
 
