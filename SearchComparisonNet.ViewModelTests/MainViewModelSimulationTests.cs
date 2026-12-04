@@ -98,9 +98,8 @@ public class MainViewModelSimulationTests
 
         await sut.SimulateCommand.ExecuteAsync(null);
 
-        // The finally block clears the simulating flag and hides the progress bar synchronously on
-        // the continuation. ProgressBarValue is intentionally not asserted here: the final
-        // Progress<double>.Report(100) is delivered asynchronously and can race with the reset.
+        // The finally block resets progress on the continuation; run-bound callbacks ignore any
+        // queued updates after the simulation has finished.
         Assert.False(sut.IsSimulating);
         Assert.Equal(Visibility.Hidden, sut.ProgressBarVisibility);
     }
@@ -125,7 +124,7 @@ public class MainViewModelSimulationTests
         // first FindItem call. The next loop iteration hits ThrowIfCancellationRequested, so the
         // run ends via OperationCanceledException and the catch block keeps the panel disabled.
         var linear = new FakeSearch(noOfIterations: 1);
-        var binary = new FakeSearch(noOfIterations: 1);
+        var binary = new FakeSearch(noOfIterations: 1) { NoOfEntries = 10 };
         var comparison = new FakeSearchComparison(linear, binary);
         var sut = ViewModelFactory.Create(out _, comparison);
         sut.NoOfSearchesText = 1_000.ToString();
@@ -135,6 +134,7 @@ public class MainViewModelSimulationTests
 
         Assert.False(sut.IsSearchEnabled);
         Assert.False(sut.IsSimulating);
+        Assert.Equal(string.Empty, sut.DataSample);
         Assert.Equal(Visibility.Hidden, sut.ProgressBarVisibility);
     }
 
