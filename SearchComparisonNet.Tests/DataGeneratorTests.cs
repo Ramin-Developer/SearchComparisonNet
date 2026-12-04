@@ -55,7 +55,7 @@ public class DataGeneratorTests
     {
         var generator = CreateGenerator(noOfEntries: 10);
         var originalValues = generator.Data.ToArray();
-        var mutableInterface = Assert.IsAssignableFrom<IList<int>>(generator.Data);
+        var mutableInterface = Assert.IsType<IList<int>>(generator.Data, exactMatch: false);
 
         Assert.Throws<NotSupportedException>(() => mutableInterface[0] = -1);
         Assert.Equal(originalValues, generator.Data);
