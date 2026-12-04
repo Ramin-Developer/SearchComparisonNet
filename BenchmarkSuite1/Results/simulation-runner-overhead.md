@@ -4,7 +4,8 @@ This benchmark isolates `SimulationRunner`'s per-query elapsed-time and progress
 search work. It compares the production runner with a benchmark-only loop that evaluates the clock and
 progress policy every 64 queries (and on the final query), and with a lower-bound loop that performs
 neither. All three variants check cancellation on every query. Benchmark setup verified that all
-variants returned identical iteration totals.
+variants returned identical iteration totals. At the time of this measurement, datasets were unseeded;
+the later [seeded prepared-session investigation](seeded-simulation.md) uses reproducible datasets.
 
 ## Reproduction and environment
 

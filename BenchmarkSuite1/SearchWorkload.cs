@@ -1,17 +1,16 @@
 namespace SearchComparisonNet.Benchmarks;
 
-// Builds a single shared dataset (via the production DataGenerator) plus a raw int[] copy of
-// the same sorted data and a deterministic batch of query values, so every benchmark variant
-// searches identical inputs and the only difference under test is the data access path.
+// Seed both inputs so independently launched benchmark cases use the same workload.
 internal static class SearchWorkload
 {
+    public const int DatasetSeed = 54321;
     public const int QuerySeed = 12345;
 
     public static (DataGenerator Generator, int[] SortedArray, int[] Queries) Build(int noOfEntries, int noOfSearches)
     {
         var dataParams = new DataParameters(noOfEntries);
-        var generator = new DataGenerator(dataParams);   // sorted int[] dataset
-        var sortedArray = generator.Data.ToArray();      // identical data as a raw int[]
+        var generator = new DataGenerator(dataParams, new Random(DatasetSeed), CancellationToken.None);
+        var sortedArray = generator.Data.ToArray();
 
         var rng = new Random(QuerySeed);
         var queries = new int[noOfSearches];

@@ -91,3 +91,14 @@ Moving to a new SDK feature band is a deliberate configuration change.
 
 **Validation:** Verified SDK 11.0.100 and C# 14 for the kernel and GUI; the Release solution build
 succeeded without warnings and all 284 tests passed.
+
+## 8. Make prepared benchmark workloads reproducible
+
+**Status:** Complete | **Effort:** Small
+
+Shared benchmark workloads seed both dataset and query generation. A separate prepared-session
+comparison records fingerprints and validates iteration totals and final progress for production and
+benchmark-only batched variants; the existing unseeded full-session benchmark remains unchanged.
+
+**Results:** The [seeded report](BenchmarkSuite1/Results/seeded-simulation.md) documents the measured
+fingerprints, timings and limitations. The evidence does not justify changing production progress.
