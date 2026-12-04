@@ -10,5 +10,5 @@ public interface IDataGenerator
 
     int NextRandomNo();
 
-    int[] Data { get; }
+    IReadOnlyList<int> Data { get; }
 }

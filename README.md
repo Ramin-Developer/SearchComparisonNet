@@ -27,6 +27,8 @@ simulations and inspecting results.
 The kernel's `DataParameters` accepts entry counts from 1 through 429,496,729 inclusive, independently
 of the GUI limits. Invalid counts throw `ArgumentOutOfRangeException` on construction or assignment;
 large valid counts still require sufficient memory. The sampling upper bound remains exclusive.
+`IDataGenerator.Data` exposes the generated values as an `IReadOnlyList<int>`; callers cannot mutate
+the dataset through that public view.
 
 ## Prerequisites
 
