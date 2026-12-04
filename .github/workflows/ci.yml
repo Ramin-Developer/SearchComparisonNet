@@ -18,7 +18,10 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4.3.1
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.1xx
+          dotnet-quality: 'ga'
 
       - name: Restore
         run: dotnet restore SearchComparisonNet.slnx
