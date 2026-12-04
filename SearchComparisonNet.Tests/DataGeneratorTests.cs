@@ -62,6 +62,21 @@ public class DataGeneratorTests
     }
 
     [Fact]
+    public void Seeded_generators_produce_repeatable_datasets_and_probe_sequences()
+    {
+        var parameters = new DataParameters(100);
+        var first = new DataGenerator(parameters, new Random(54321), CancellationToken.None);
+        var second = new DataGenerator(parameters, new Random(54321), CancellationToken.None);
+        var different = new DataGenerator(parameters, new Random(54322), CancellationToken.None);
+        var firstProbes = Enumerable.Range(0, 100).Select(_ => first.NextRandomNo()).ToArray();
+        var secondProbes = Enumerable.Range(0, 100).Select(_ => second.NextRandomNo()).ToArray();
+
+        Assert.Equal(first.Data, second.Data);
+        Assert.Equal(firstProbes, secondProbes);
+        Assert.False(first.Data.SequenceEqual(different.Data));
+    }
+
+    [Fact]
     public void Already_cancelled_token_prevents_dataset_creation()
     {
         using var cancellation = new CancellationTokenSource();

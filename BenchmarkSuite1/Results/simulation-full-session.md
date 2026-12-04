@@ -10,7 +10,8 @@ Each benchmark operation creates a fresh comparison and dataset via the producti
 queries through `NextRandomNo`, and runs linear then binary searches over the same queries. Setup
 compares iteration totals for both variants on identical inputs and verifies that each ends at 100%
 progress. It does not establish equivalent timing, report frequency, or cancellation behavior under a
-real cancellation.
+real cancellation. The later [seeded prepared-session investigation](seeded-simulation.md) complements
+this historical unseeded measurement without changing its methodology.
 
 ## Setup
 

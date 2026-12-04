@@ -65,7 +65,7 @@ public class SimulationFullSessionBenchmarks
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1859", Justification = "Match the production runner's query interface for comparison.")]
-    private static SimulationRunResult RunBatched(ISearch search, IReadOnlyList<int> queries, IProgress<double> progress)
+    internal static SimulationRunResult RunBatched(ISearch search, IReadOnlyList<int> queries, IProgress<double> progress)
     {
         var clock = TimeProvider.System;
         var start = clock.GetTimestamp();
