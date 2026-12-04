@@ -68,10 +68,10 @@ contains the workloads, environment, means, uncertainty, methodology and limitat
 
 ## 6. Reconcile package-management documentation
 
-**Status:** Planned | **Effort:** Small
+**Status:** Complete | **Effort:** Small
 
-The historical entries in `TODO.md` state that `BenchmarkSuite1` opts out of central package
-management, but the current project uses versions from `Directory.Packages.props`. Clarify the
-historical wording without rewriting the audit trail or implying that the project currently opts out.
+Updated the historical `TODO.md` entries to describe `BenchmarkSuite1` as using centrally managed
+package versions, while retaining the record of the earlier BenchmarkDotNet version update.
 
-**Validation:** Check the wording against `BenchmarkSuite1.csproj` and `Directory.Packages.props`.
+**Validation:** Confirmed the project references packages without inline versions and
+`Directory.Packages.props` centrally manages their versions.

@@ -40,7 +40,8 @@ validated with BenchmarkDotNet (CPU + `MemoryDiagnoser`) and the full test suite
   `CancellationLifetimeBenchmarks` (CTS create/cancel/dispose cycle) showed only collectible
   transients. Conclusion: no eager-disposal or async restructuring is warranted; the hot path
   is pure compute and the existing `Task.Run` plumbing only serves UI responsiveness.
-- Benchmarks live in `BenchmarkSuite1` (opted out of central package management).
+- Benchmarks live in `BenchmarkSuite1`; its package versions are centrally managed in
+  `Directory.Packages.props`.
 
 ### Solution format migration + project cleanup (`chore/slnx-migration`)
 - Migrated `SearchComparisonNet.sln` to `SearchComparisonNet.slnx` via `dotnet sln migrate`;
@@ -141,8 +142,9 @@ Focused on single-value search UX, dataset preview, shared layout styling, and a
 - **App-wide control height** - a single shared `ControlHeight` (`system:Double`, currently `16`) in
   `Views/MyDictionary.xaml` is applied through `ButtonStyle`, `TextBoxStyle`, and `TextErrorStyle`, so
   every button and textbox lines up at one height, tunable in one place.
-- **Package update** - `BenchmarkDotNet` bumped `0.15.2` -> `0.15.8` in `BenchmarkSuite1.csproj`
-  (that project opts out of central package management). All CPM-managed packages are already latest.
+- **Package update** - `BenchmarkDotNet` was bumped from `0.15.2` to `0.15.8` for `BenchmarkSuite1`;
+  its package version is now centrally managed in `Directory.Packages.props`. All CPM-managed packages
+  are already latest.
 - **Pre-merge GUI cleanup (safe, non-behavioral)** - removed a redundant `Height="Auto"` on an inner
   `Grid` in `StatisticsControl.xaml`; fixed a `VerticalAlignment="center"` casing typo in
   `StatusControl.xaml`; made `MainView.MainViewModel` get-only. Verified `global using
