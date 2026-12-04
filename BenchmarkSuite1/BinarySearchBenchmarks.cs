@@ -1,8 +1,7 @@
 namespace SearchComparisonNet.Benchmarks;
 
-// Hypothesis under test: the OC indexer also taxes the recursive binary search. The variants run
-// the same recursive algorithm and allocate the same SearchItem; only the data access differs
-// (OC indexer vs raw int[]), so the timing delta isolates the indexer cost.
+// Compare the iterative production search with a separately implemented recursive array search.
+// This does not isolate an indexer or allocation cost.
 [SimpleJob(warmupCount: 3, iterationCount: 5)]
 [CPUUsageDiagnoser]
 public class BinarySearchBenchmarks
@@ -26,7 +25,7 @@ public class BinarySearchBenchmarks
     }
 
     [Benchmark(Baseline = true)]
-    public long ObservableCollectionIndexer()
+    public long ProductionSearch()
     {
         long iterations = 0;
         foreach (var value in _queries)
@@ -38,7 +37,7 @@ public class BinarySearchBenchmarks
     }
 
     [Benchmark]
-    public long RawArray()
+    public long RecursiveArraySearch()
     {
         long iterations = 0;
         var data = _data;
