@@ -1,7 +1,3 @@
-using SearchComparisonNet.Kernel.Interfaces;
-using System.Runtime.InteropServices;
-using System.Security.Cryptography;
-
 namespace SearchComparisonNet.Benchmarks;
 
 [SimpleJob(warmupCount: 2, iterationCount: 5)]

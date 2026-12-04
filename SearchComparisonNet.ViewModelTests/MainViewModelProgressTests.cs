@@ -56,7 +56,7 @@ public class MainViewModelProgressTests
     public void Setting_progress_value_raises_property_changed_for_value_and_label()
     {
         var sut = ViewModelFactory.Create();
-        var changed = new List<string?>();
+        List<string?> changed = [];
         sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
         sut.ProgressBarValue = 42;

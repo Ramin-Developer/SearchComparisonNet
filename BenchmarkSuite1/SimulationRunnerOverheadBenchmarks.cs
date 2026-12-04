@@ -1,5 +1,3 @@
-using SearchComparisonNet.Kernel.Interfaces;
-
 namespace SearchComparisonNet.Benchmarks;
 
 [SimpleJob(warmupCount: 2, iterationCount: 5)]

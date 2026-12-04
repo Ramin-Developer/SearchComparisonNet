@@ -19,7 +19,7 @@ Most observed differences are small. At 500,000 entries, production binary searc
 
 This was one short run on one machine. Other applications were closed during the run, so machine conditions were not consistent throughout. Datasets use an unseeded `Random`, so separately launched cases do not use identical datasets. Differences, particularly the 17.1% progress-reporting result at 100,000 entries, should be retested under consistent conditions before attributing them to the runtime. Progress callbacks run headlessly, not through the WPF dispatcher; the session benchmark also excludes UI plumbing.
 
-The `ObservableCollectionIndexer` labels in the original binary and linear search benchmarks are historical: they invoke the current production search, which uses an array. The binary `RawArray` case uses a separate recursive algorithm, so it is not a direct production-search comparison. Ratios in the raw joined CSV use BenchmarkDotNet's joined baseline and **are not runtime-to-runtime ratios**; the table below pairs each method and parameter with itself across runtimes instead.
+The `ObservableCollectionIndexer` labels in the original binary and linear search benchmarks are historical: they invoked production search, which already used an array. The methods have since been renamed `ProductionSearch`. The binary `RawArray` case, now named `RecursiveArraySearch`, uses a separate recursive algorithm; the linear `RawArray` case is now `DirectArrayLoop`. Neither isolates an indexer cost. Ratios in the raw joined CSV use BenchmarkDotNet's joined baseline and **are not runtime-to-runtime ratios**; the table below pairs each method and parameter with itself across runtimes instead.
 
 ## Results
 

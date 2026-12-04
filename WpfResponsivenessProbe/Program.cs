@@ -1,11 +1,3 @@
-using SearchComparisonNet.GUI.ViewModels;
-using SearchComparisonNet.GUI.Views;
-using SearchComparisonNet.Kernel.Models;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Windows;
-using System.Windows.Threading;
-
 namespace WpfResponsivenessProbe;
 
 internal static class Program
@@ -56,8 +48,8 @@ internal static class Program
 
     private static async Task<Measurement> Measure(MainViewModel viewModel)
     {
-        var delays = new List<double>();
-        var progress = new List<string>();
+        List<double> delays = [];
+        List<string> progress = [];
         var started = Stopwatch.GetTimestamp();
         var active = true;
         void OnPropertyChanged(object? sender, PropertyChangedEventArgs args)

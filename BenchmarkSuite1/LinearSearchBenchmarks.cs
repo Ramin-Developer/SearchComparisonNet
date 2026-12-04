@@ -1,9 +1,7 @@
 namespace SearchComparisonNet.Benchmarks;
 
-// Hypothesis under test: the ObservableCollection<int> indexer dominates the linear-search
-// inner loop. Both variants run the same algorithm and allocate one SearchItem per query; the
-// only difference is OC indexer vs raw int[] access, so the timing delta isolates the indexer
-// cost while the allocation diagnoser confirms SearchItem allocations are identical.
+// Both cases use arrays, but differ in their call paths and JIT optimizations; their timing
+// difference does not isolate an ObservableCollection indexer or allocation cost.
 [SimpleJob(warmupCount: 3, iterationCount: 5)]
 [CPUUsageDiagnoser]
 public class LinearSearchBenchmarks
@@ -27,7 +25,7 @@ public class LinearSearchBenchmarks
     }
 
     [Benchmark(Baseline = true)]
-    public long ObservableCollectionIndexer()
+    public long ProductionSearch()
     {
         long iterations = 0;
         foreach (var value in _queries)
@@ -39,7 +37,7 @@ public class LinearSearchBenchmarks
     }
 
     [Benchmark]
-    public long RawArray()
+    public long DirectArrayLoop()
     {
         long iterations = 0;
         var data = _data;

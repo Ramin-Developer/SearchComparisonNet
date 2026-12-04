@@ -14,19 +14,14 @@ public sealed class FakeSearchItem : ISearchItem
 // Deterministic ISearch: FindItem always returns the same configured item. This removes
 // randomness and timing from the simulation loop so the view model's command can be exercised
 // quickly and repeatably. Probe generation now lives on ISearchComparison, not the search.
-public sealed class FakeSearch : ISearch
+public sealed class FakeSearch(int? targetIndex = 0, int targetValue = 0, int noOfIterations = 1) : ISearch
 {
-    private readonly FakeSearchItem _item;
-
-    public FakeSearch(int? targetIndex = 0, int targetValue = 0, int noOfIterations = 1)
+    private readonly FakeSearchItem _item = new()
     {
-        _item = new FakeSearchItem
-        {
-            TargetIndex = targetIndex,
-            TargetValue = targetValue,
-            NoOfIterations = noOfIterations
-        };
-    }
+        TargetIndex = targetIndex,
+        TargetValue = targetValue,
+        NoOfIterations = noOfIterations
+    };
 
     public int NoOfEntries { get; set; }
 

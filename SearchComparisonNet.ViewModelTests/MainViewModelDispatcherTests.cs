@@ -6,7 +6,7 @@ public class MainViewModelDispatcherTests
     public Task SimulateCommand_transitions_IsSimulating_true_then_false() =>
         WpfSynchronizationContextFixture.RunAsync(async () =>
         {
-            var states = new List<bool>();
+            List<bool> states = [];
             var sut = ViewModelFactory.Create();
             sut.PropertyChanged += (_, e) =>
             {
@@ -17,7 +17,7 @@ public class MainViewModelDispatcherTests
             await sut.SimulateCommand.ExecuteAsync(null);
 
             Assert.Multiple(
-                () => Assert.Equal(new[] { true, false }, states),
+                () => Assert.Equal([true, false], states),
                 () => Assert.False(sut.IsSimulating));
         });
 
@@ -25,7 +25,7 @@ public class MainViewModelDispatcherTests
     public Task SimulateCommand_raises_result_properties_after_completion() =>
         WpfSynchronizationContextFixture.RunAsync(async () =>
         {
-            var changed = new List<string?>();
+            List<string?> changed = [];
             var sut = ViewModelFactory.Create();
             sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 

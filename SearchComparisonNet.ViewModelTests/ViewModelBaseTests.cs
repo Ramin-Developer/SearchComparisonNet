@@ -25,7 +25,7 @@ public class ViewModelBaseTests
     public void Errors_are_reported_per_property_and_cleared_on_recovery()
     {
         var sut = ViewModelFactory.Create();
-        var notifications = new List<string?>();
+        List<string?> notifications = [];
         sut.ErrorsChanged += (_, e) => notifications.Add(e.PropertyName);
 
         sut.NoOfEntriesText = "not-a-number";
@@ -43,8 +43,8 @@ public class ViewModelBaseTests
 
         Assert.False(sut.HasErrors);
         Assert.Empty(sut.GetErrors(null));
-        Assert.Equal(new[] { nameof(MainViewModel.NoOfEntriesText), nameof(MainViewModel.NoOfSearchesText),
-            nameof(MainViewModel.NoOfEntriesText), nameof(MainViewModel.NoOfSearchesText) }, notifications);
+        Assert.Equal([nameof(MainViewModel.NoOfEntriesText), nameof(MainViewModel.NoOfSearchesText),
+            nameof(MainViewModel.NoOfEntriesText), nameof(MainViewModel.NoOfSearchesText)], notifications);
     }
 }
 

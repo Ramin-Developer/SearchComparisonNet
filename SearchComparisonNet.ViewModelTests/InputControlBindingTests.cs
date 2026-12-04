@@ -1,7 +1,3 @@
-using SearchComparisonNet.GUI.UserControls;
-using System.Windows.Controls;
-using System.Windows.Data;
-
 namespace SearchComparisonNet.ViewModelTests;
 
 public class InputControlBindingTests

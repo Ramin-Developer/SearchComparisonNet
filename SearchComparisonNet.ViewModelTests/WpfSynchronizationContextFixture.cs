@@ -44,7 +44,8 @@ internal static class WpfSynchronizationContextFixture
             {
                 completion.TrySetException(ex);
             }
-        }) { IsBackground = true };
+        })
+        { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
 

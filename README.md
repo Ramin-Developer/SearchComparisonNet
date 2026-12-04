@@ -1,6 +1,6 @@
 # SearchComparisonNet
 
-[![CI](https://github.com/Ramin-Developer/SearchComparisonNet/actions/workflows/ci.yml/badge.svg)](https://github.com/Ramin-Developer/SearchComparisonNet/actions/workflows/ci.yml)
+[![CI](https://github.com/Ramin-Developer/search-comparison-net/actions/workflows/ci.yml/badge.svg)](https://github.com/Ramin-Developer/search-comparison-net/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.txt)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 
@@ -49,6 +49,7 @@ the dataset through that public view.
 | `SearchComparisonNet.Tests` | Unit tests for the Kernel (algorithms, data generation, edge cases). |
 | `SearchComparisonNet.ViewModelTests` | Unit tests for the GUI view models, converters, and validation. |
 | `BenchmarkSuite1` | BenchmarkDotNet performance benchmarks for the search and data-generation paths. |
+| `WpfResponsivenessProbe` | Manual probe for WPF dispatcher responsiveness during a simulation. |
 
 ## Tech stack
 

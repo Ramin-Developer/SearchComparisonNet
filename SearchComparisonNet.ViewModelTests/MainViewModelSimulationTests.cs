@@ -57,8 +57,8 @@ public class MainViewModelSimulationTests
     [Fact]
     public async Task Simulation_uses_identical_random_queries_for_both_searches()
     {
-        var linearValues = new List<int>();
-        var binaryValues = new List<int>();
+        List<int> linearValues = [];
+        List<int> binaryValues = [];
         var linear = new FakeSearch { OnFindValue = linearValues.Add };
         var binary = new FakeSearch { OnFindValue = binaryValues.Add };
         var comparison = new SequenceComparison(linear, binary);
