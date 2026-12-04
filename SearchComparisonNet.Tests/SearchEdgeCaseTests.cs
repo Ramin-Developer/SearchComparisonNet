@@ -7,15 +7,15 @@ public sealed class SearchEdgeCaseTests
 {
     public static TheoryData<int[], int, int?> Cases => new()
     {
-        { Array.Empty<int>(), 5, null },            // empty dataset
-        { new[] { 42 }, 42, 0 },                    // single element, found
-        { new[] { 42 }, 7, null },                  // single element, missing
-        { new[] { 10, 20, 30, 40, 50 }, 10, 0 },    // first element
-        { new[] { 10, 20, 30, 40, 50 }, 50, 4 },    // last element
-        { new[] { 10, 20, 30, 40, 50 }, 30, 2 },    // middle element
-        { new[] { 10, 20, 30, 40, 50 }, 25, null }, // gap between entries
-        { new[] { 10, 20, 30, 40, 50 }, 5, null },  // below the smallest entry
-        { new[] { 10, 20, 30, 40, 50 }, 99, null }, // above the largest entry
+        { [], 5, null },                    // empty dataset
+        { [42], 42, 0 },                    // single element, found
+        { [42], 7, null },                  // single element, missing
+        { [10, 20, 30, 40, 50], 10, 0 },    // first element
+        { [10, 20, 30, 40, 50], 50, 4 },    // last element
+        { [10, 20, 30, 40, 50], 30, 2 },    // middle element
+        { [10, 20, 30, 40, 50], 25, null }, // gap between entries
+        { [10, 20, 30, 40, 50], 5, null },  // below the smallest entry
+        { [10, 20, 30, 40, 50], 99, null }, // above the largest entry
     };
 
     [Theory]

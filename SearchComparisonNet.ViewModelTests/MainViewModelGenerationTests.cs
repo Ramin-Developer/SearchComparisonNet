@@ -17,7 +17,7 @@ public class MainViewModelGenerationTests
                 throw new InvalidOperationException("Cancellation was not requested.");
             });
             var sut = new MainViewModel(factory);
-            var notifications = new List<int>();
+            List<int> notifications = [];
             sut.PropertyChanged += (_, _) => notifications.Add(Environment.CurrentManagedThreadId);
             var run = sut.SimulateCommand.ExecuteAsync(null);
             try

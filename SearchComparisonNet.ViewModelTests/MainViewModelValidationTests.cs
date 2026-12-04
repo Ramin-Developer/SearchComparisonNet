@@ -133,13 +133,13 @@ public class MainViewModelValidationTests
     public void CanExecuteChanged_observes_updated_validity_on_failure_and_recovery()
     {
         var sut = ViewModelFactory.Create();
-        var states = new List<bool>();
+        List<bool> states = [];
         sut.SimulateCommand.CanExecuteChanged += (_, _) => states.Add(sut.SimulateCommand.CanExecute(null));
 
         sut.NoOfEntriesText = "0";
         sut.NoOfEntriesText = ProblemConstants.MinNoOfEntries.ToString();
 
-        Assert.Equal(new[] { false, true }, states);
+        Assert.Equal([false, true], states);
     }
 
     [Fact]

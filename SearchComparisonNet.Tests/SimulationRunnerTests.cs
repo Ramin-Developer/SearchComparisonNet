@@ -32,7 +32,7 @@ public sealed class SimulationRunnerTests
     public void Run_reports_progress_and_reaches_100_percent()
     {
         var search = new FakeSearch();
-        var reported = new List<double>();
+        List<double> reported = [];
         var progress = new SynchronousProgress(reported.Add);
 
         SimulationRunner.Run(search, [1, 2, 3, 4, 5], progress,

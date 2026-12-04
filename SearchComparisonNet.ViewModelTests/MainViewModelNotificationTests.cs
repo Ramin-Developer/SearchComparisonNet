@@ -6,7 +6,7 @@ public class MainViewModelNotificationTests
 {
     private static List<string?> CaptureChanges(MainViewModel sut, Action mutate)
     {
-        var changed = new List<string?>();
+        List<string?> changed = [];
         sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         mutate();
         return changed;

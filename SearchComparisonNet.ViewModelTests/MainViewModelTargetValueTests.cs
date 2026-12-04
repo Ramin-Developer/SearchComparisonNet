@@ -115,7 +115,7 @@ public class MainViewModelTargetValueTests
         var sut = CreateWithBinaryTargetIndex(targetIndex: 5);
         await sut.SimulateCommand.ExecuteAsync(null);
         sut.TargetValue = 5;
-        var states = new List<bool>();
+        List<bool> states = [];
         sut.SearchCommand.CanExecuteChanged += (_, _) => states.Add(sut.SearchCommand.CanExecute(null));
 
         sut.IsSimulating = true;
