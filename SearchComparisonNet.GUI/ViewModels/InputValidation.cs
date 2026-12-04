@@ -1,4 +1,4 @@
-﻿namespace SearchComparisonNet.GUI.ViewModels;
+namespace SearchComparisonNet.GUI.ViewModels;
 
 public class InputValidation : AbstractValidator<MainViewModel>
 {
@@ -15,11 +15,17 @@ public class InputValidation : AbstractValidator<MainViewModel>
             .Cascade(CascadeMode.Stop)
             .NotNull().NotEmpty()
             .WithMessage(ProblemConstants.NullOrEmptyNoOfEntriesMsg)
-            .Must(noOfEntriesText => int.TryParse(noOfEntriesText, out _))
-            .WithMessage(ProblemConstants.InvalidNoOfEntriesMsg)
-            .Must(noOfEntriesText => int.TryParse(noOfEntriesText, out var value)
-                && value >= ProblemConstants.MinNoOfEntries && value <= ProblemConstants.MaxNoOfEntries)
-            .WithMessage(ProblemConstants.OutOfRangeNoOfEntriesMsg);
+            .Custom((text, context) =>
+            {
+                if (!int.TryParse(text, out var value))
+                {
+                    context.AddFailure(ProblemConstants.InvalidNoOfEntriesMsg);
+                    return;
+                }
+
+                if (value < ProblemConstants.MinNoOfEntries || value > ProblemConstants.MaxNoOfEntries)
+                    context.AddFailure(ProblemConstants.OutOfRangeNoOfEntriesMsg);
+            });
 
         // NoOfEntries
         _ = RuleFor(vm => vm.NoOfEntries)
@@ -31,11 +37,17 @@ public class InputValidation : AbstractValidator<MainViewModel>
            .Cascade(CascadeMode.Stop)
            .NotNull().NotEmpty()
            .WithMessage(ProblemConstants.NullOrEmptyNoOfSearchesMsg)
-           .Must(noOfSearchesText => int.TryParse(noOfSearchesText, out _))
-           .WithMessage(ProblemConstants.InvalidNoOfSearchesMsg)
-           .Must(noOfSearchesText => int.TryParse(noOfSearchesText, out var value)
-               && value >= ProblemConstants.MinNoOfSearches && value <= ProblemConstants.MaxNoOfSearches)
-           .WithMessage(ProblemConstants.OutOfRangeNoOfSearchesMsg);
+           .Custom((text, context) =>
+           {
+               if (!int.TryParse(text, out var value))
+               {
+                   context.AddFailure(ProblemConstants.InvalidNoOfSearchesMsg);
+                   return;
+               }
+
+               if (value < ProblemConstants.MinNoOfSearches || value > ProblemConstants.MaxNoOfSearches)
+                   context.AddFailure(ProblemConstants.OutOfRangeNoOfSearchesMsg);
+           });
 
         // NoOfSearches
         _ = RuleFor(vm => vm.NoOfSearches)
