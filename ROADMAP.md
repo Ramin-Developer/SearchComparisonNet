@@ -57,14 +57,16 @@ search availability before and after a run, availability during a run, and comma
 **Status:** Investigation complete; no production change | **Effort:** Measurement first
 
 A headless BenchmarkDotNet comparison found that a benchmark-only variant batching timing/progress
-policy checks every 64 queries ran 15%-26% faster than the production runner in the measured cases.
-The 500,000-entry linear case was noisy, and these loop-only results do not establish an end-to-end
-application speedup. Batching may delay progress evaluation by up to 63 queries, so no production
-optimization is proposed without a decision to accept that UX tradeoff and tests for the altered
-progress semantics.
+policy checks every 64 queries ran 15%-26% faster than the production runner in the measured
+loop-only cases. A subsequent headless full-session comparison including dataset creation, query
+generation and both algorithms did not establish a reliable benefit at the default workload: the
+direction changed between runs and the results were noisy. Neither investigation measured WPF UI
+latency. Batching can delay progress checks by up to 63 queries, so no production optimization is
+proposed without an explicit responsiveness contract, semantic tests and UI-level measurement.
 
-**Results:** [SimulationRunner overhead report](BenchmarkSuite1/Results/simulation-runner-overhead.md)
-contains the workloads, environment, means, uncertainty, methodology and limitations.
+**Results:** [Loop-only report](BenchmarkSuite1/Results/simulation-runner-overhead.md) and
+[full-session report](BenchmarkSuite1/Results/simulation-full-session.md) document the workloads,
+environment, means, uncertainty, methodology and limitations.
 
 ## 6. Reconcile package-management documentation
 
