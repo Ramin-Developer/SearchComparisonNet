@@ -54,16 +54,17 @@ search availability before and after a run, availability during a run, and comma
 
 ## 5. Measure simulation overhead
 
-**Status:** Planned investigation | **Effort:** Measurement first
+**Status:** Investigation complete; no production change | **Effort:** Measurement first
 
-`SimulationRunner` reads the clock and evaluates the progress policy for every query. Benchmark
-representative binary and linear workloads before proposing changes; do not assume that reducing
-clock reads improves meaningful end-to-end performance. Any optimization must preserve timing,
-progress and cancellation semantics.
+A headless BenchmarkDotNet comparison found that a benchmark-only variant batching timing/progress
+policy checks every 64 queries ran 15%-26% faster than the production runner in the measured cases.
+The 500,000-entry linear case was noisy, and these loop-only results do not establish an end-to-end
+application speedup. Batching may delay progress evaluation by up to 63 queries, so no production
+optimization is proposed without a decision to accept that UX tradeoff and tests for the altered
+progress semantics.
 
-**Validation:** Record reproducible baseline and candidate benchmark results, workload sizes,
-environment and limitations. Add targeted semantic tests if a change is justified; otherwise record
-the investigation as a no-op.
+**Results:** [SimulationRunner overhead report](BenchmarkSuite1/Results/simulation-runner-overhead.md)
+contains the workloads, environment, means, uncertainty, methodology and limitations.
 
 ## 6. Reconcile package-management documentation
 
