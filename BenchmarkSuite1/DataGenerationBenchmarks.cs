@@ -13,5 +13,5 @@ public class DataGenerationBenchmarks
     // (Data = GenerateData()), so each op measures a fresh generation. GenerateData is now a
     // private implementation detail (C-2), so the benchmark drives it via construction instead.
     [Benchmark]
-    public int[] GenerateData() => new DataGenerator(new DataParameters(NoOfEntries)).Data;
+    public IReadOnlyList<int> GenerateData() => new DataGenerator(new DataParameters(NoOfEntries)).Data;
 }

@@ -85,7 +85,7 @@ public class DataParametersTests
 
         Assert.Equal(2, generator.NoOfEntries);
         Assert.Equal(9, generator.MaxValue);
-        Assert.Equal(2, generator.Data.Length);
+        Assert.Equal(2, generator.Data.Count);
         Assert.All(generator.Data, value => Assert.InRange(value, 0, 8));
     }
 }

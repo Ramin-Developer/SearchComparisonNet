@@ -13,16 +13,16 @@ internal sealed class FakeDataGenerator(params int[] data) : IDataGenerator
 
     public int MaxValue { get; } = data.Length == 0 ? 0 : data[^1];
 
-    public int[] Data { get; } = data;
+    public IReadOnlyList<int> Data { get; } = Array.AsReadOnly(data);
 
     // Returns the supplied values in order, cycling, so callers that need a probe value get a
     // deterministic, in-range result. Returns 0 for an empty dataset.
     public int NextRandomNo()
     {
-        if (Data.Length == 0)
+        if (Data.Count == 0)
         { return 0; }
 
-        var value = Data[_nextIndex % Data.Length];
+        var value = Data[_nextIndex % Data.Count];
         _nextIndex++;
         return value;
     }

@@ -15,7 +15,7 @@ public class DataGeneratorTests
     {
         var generator = CreateGenerator(noOfEntries);
 
-        Assert.Equal(noOfEntries, generator.Data.Length);
+        Assert.Equal(noOfEntries, generator.Data.Count);
     }
 
     [Theory]
@@ -36,8 +36,8 @@ public class DataGeneratorTests
 
         // Ascending + distinct-count-equals-length together imply the sequence is strictly increasing.
         Assert.Multiple(
-            () => Assert.Equal(data.OrderBy(value => value).ToArray(), data),
-            () => Assert.Equal(data.Length, data.Distinct().Count()));
+            () => Assert.Equal((int[])[.. data.OrderBy(value => value)], data),
+            () => Assert.Equal(data.Count, data.Distinct().Count()));
     }
 
     [Fact]
@@ -48,6 +48,17 @@ public class DataGeneratorTests
         Assert.Multiple(
             () => Assert.Single(generator.Data),
             () => Assert.InRange(generator.Data[0], generator.MinValue, generator.MaxValue - 1));
+    }
+
+    [Fact]
+    public void Generated_data_cannot_be_mutated_through_its_public_view()
+    {
+        var generator = CreateGenerator(noOfEntries: 10);
+        var originalValues = generator.Data.ToArray();
+        var mutableInterface = Assert.IsAssignableFrom<IList<int>>(generator.Data);
+
+        Assert.Throws<NotSupportedException>(() => mutableInterface[0] = -1);
+        Assert.Equal(originalValues, generator.Data);
     }
 
     [Fact]

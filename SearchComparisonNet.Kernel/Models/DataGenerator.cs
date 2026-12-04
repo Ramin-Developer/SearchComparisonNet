@@ -1,7 +1,9 @@
 namespace SearchComparisonNet.Kernel.Models;
 
-public class DataGenerator : IDataGenerator
+public class DataGenerator : IDataGenerator, IDataArrayProvider
 {
+    private readonly int[] _data;
+
     public DataGenerator(DataParameters dataParams, CancellationToken token = default)
         : this(dataParams, new Random(), token)
     {
@@ -15,10 +17,13 @@ public class DataGenerator : IDataGenerator
         NoOfEntries = dataParams.NoOfEntries;
         MinValue = dataParams.MinEntryValue;
         MaxValue = DataParameters.CalculateMaxEntryValue(NoOfEntries);
-        Data = GenerateData(token);
+        _data = GenerateData(token);
+        Data = Array.AsReadOnly(_data);
     }
 
-    public int[] Data { get; }
+    public IReadOnlyList<int> Data { get; }
+
+    int[] IDataArrayProvider.DataArray => _data;
 
     public int NoOfEntries { get; }
 

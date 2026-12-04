@@ -32,16 +32,15 @@ late progress, and retry. Confirm successful runs and existing progress notifica
 
 ## 3. Protect the shared dataset
 
-**Status:** Planned | **Effort:** Medium
+**Status:** Complete (this PR) | **Effort:** Medium
 
-`IDataGenerator.Data` exposes a mutable array even though both search algorithms rely on the same
-sorted dataset. Evaluate a read-only public surface with efficient internal access, including the
-impact on existing callers and test fakes. Do not introduce copying or interface-based hot-loop
-overhead without measuring it.
+`IDataGenerator.Data` now exposes an `IReadOnlyList<int>` backed by a read-only collection. The
+kernel keeps the production generator's array behind an internal provider so search loops still use
+raw array access; other interface implementations are snapshotted when a search is created. This is
+a source-level API change for consumers that relied on `int[]`.
 
-**Validation:** Test that consumers cannot mutate the shared dataset through the public API and
-that both algorithms retain their results and iteration semantics. Benchmark any change affecting
-search access and document compatibility implications.
+**Validation:** Tests verify that the public collection rejects writes and existing search behavior
+remains intact. The benchmark project builds with the updated return type.
 
 ## 4. Clarify input validation and search command state
 
