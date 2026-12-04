@@ -32,7 +32,11 @@ the dataset through that public view.
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), version 11.0.100 or a later
+  servicing patch in the 11.0.1xx feature band. `global.json` selects the latest installed patch
+  in that band and excludes prerelease SDKs; update it deliberately to move to a newer band.
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) to run the WPF
+  application and tests. The projects still target .NET 10 and use its default C# 14.
 - Windows (the GUI targets `net10.0-windows`)
 - Visual Studio 2026 **or** any editor with C# support
 

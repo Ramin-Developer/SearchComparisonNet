@@ -79,3 +79,15 @@ package versions, while retaining the record of the earlier BenchmarkDotNet vers
 
 **Validation:** Confirmed the project references packages without inline versions and
 `Directory.Packages.props` centrally manages their versions.
+
+## 7. Make SDK and language selection reproducible
+
+**Status:** Complete | **Effort:** Small
+
+`global.json` selects the latest installed stable patch in the .NET 11.0.1xx SDK feature band.
+The projects remain on .NET 10 and use their target framework's default C# 14 rather than the
+compiler-dependent `latest` setting. CI installs the selected SDK band and the .NET 10 runtime.
+Moving to a new SDK feature band is a deliberate configuration change.
+
+**Validation:** Verified SDK 11.0.100 and C# 14 for the kernel and GUI; the Release solution build
+succeeded without warnings and all 284 tests passed.
