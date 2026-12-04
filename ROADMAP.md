@@ -43,15 +43,14 @@ remains intact. The benchmark project builds with the updated return type.
 
 ## 4. Clarify input validation and search command state
 
-**Status:** Planned | **Effort:** Small to medium
+**Status:** Complete (this PR) | **Effort:** Small to medium
 
-Input validation parses text repeatedly, while `CanSearch` checks the target but not dataset
-availability. Simplify the validation path without changing valid input, messages, culture handling,
-or preservation of the last valid value. Decide explicitly whether the search command should be
-disabled before a dataset is available; this is a UX change, not merely a refactor.
+Text validators now parse each input once while retaining the existing error messages and range
+rules. SearchCommand is enabled only with a valid target and a completed dataset; command-state
+notifications follow simulation start and completion.
 
-**Validation:** Cover invalid input and recovery, range boundaries, culture-sensitive parsing,
-command notifications and WPF bindings, including search availability before, during and after a run.
+**Validation:** Existing invalid-input, recovery, boundary and culture tests passed. New tests cover
+search availability before and after a run, availability during a run, and command-state notifications.
 
 ## 5. Measure simulation overhead
 

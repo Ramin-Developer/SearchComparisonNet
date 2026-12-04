@@ -87,15 +87,40 @@ public class MainViewModelTargetValueTests
     }
 
     [Fact]
-    public void Search_command_is_disabled_when_target_value_is_not_a_valid_integer()
+    public async Task Search_command_requires_a_valid_target_and_completed_dataset()
     {
         var sut = ViewModelFactory.Create();
 
-        // WPF sets the bound int? to null when the entered text is not a valid integer.
-        sut.TargetValue = null;
+        // A valid target alone cannot run a search before a dataset exists.
+        sut.TargetValue = 5;
         Assert.False(sut.SearchCommand.CanExecute(null));
 
+        await sut.SimulateCommand.ExecuteAsync(null);
         sut.TargetValue = 5;
         Assert.True(sut.SearchCommand.CanExecute(null));
+
+        // A new simulation disables search until its dataset and results are ready.
+        sut.IsSimulating = true;
+        Assert.False(sut.SearchCommand.CanExecute(null));
+        sut.IsSimulating = false;
+        Assert.True(sut.SearchCommand.CanExecute(null));
+
+        sut.TargetValue = null;
+        Assert.False(sut.SearchCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Search_command_notifies_when_simulation_state_changes()
+    {
+        var sut = CreateWithBinaryTargetIndex(targetIndex: 5);
+        await sut.SimulateCommand.ExecuteAsync(null);
+        sut.TargetValue = 5;
+        var states = new List<bool>();
+        sut.SearchCommand.CanExecuteChanged += (_, _) => states.Add(sut.SearchCommand.CanExecute(null));
+
+        sut.IsSimulating = true;
+        sut.IsSimulating = false;
+
+        Assert.Equal([false, true], states);
     }
 }

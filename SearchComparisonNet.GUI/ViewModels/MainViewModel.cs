@@ -87,6 +87,8 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnIsSimulatingChanged(bool value) => UpdateButtonFunctionality();
 
+    partial void OnIsSearchEnabledChanged(bool value) => SearchCommand.NotifyCanExecuteChanged();
+
     partial void OnProgressBarValueChanged(double value)
     {
         ProgressBarLabel = Math.Round(value, 0) + "%";
@@ -126,6 +128,7 @@ public partial class MainViewModel : ViewModelBase
     {
         SimulateCommand.NotifyCanExecuteChanged();
         CancelCommand.NotifyCanExecuteChanged();
+        SearchCommand.NotifyCanExecuteChanged();
     }
 
     /***************************************** Private Methods *****************************************/
@@ -138,13 +141,11 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanCancel))]
     private void Cancel() => SimulateCommand.Cancel();
 
-    // Enabled whenever the Target Value is a valid integer. WPF sets the bound int? to null when
-    // the entered text is not a valid integer, so a non-null value implies valid input.
-    private bool CanSearch() => TargetValue is not null;
+    // Search is available only for a valid target and after a completed dataset is ready.
+    private bool CanSearch() => TargetValue is not null && IsSearchEnabled && !IsSimulating && BinarySearch is not null;
 
-    // Runs a single binary-search lookup for the current Target Value. BinarySearch is only
-    // assigned once a simulation has run, so before then this is a safe no-op. A value that is
-    // absent from the dataset yields TargetIndex = -1 and a "Not found" tooltip.
+    // Runs a single binary-search lookup for the current Target Value. A value that is absent from
+    // the completed dataset yields TargetIndex = -1 and a "Not found" tooltip.
     [RelayCommand(CanExecute = nameof(CanSearch))]
     private void Search()
     {
